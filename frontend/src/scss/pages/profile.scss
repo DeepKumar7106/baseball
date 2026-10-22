@@ -7,7 +7,7 @@ $image-height: 25vh;
 
 .player-page-main {
     font-family: 'Silkscreen', monospace;
-    width: 50vw;
+    width: 70vw;
     height: 100vh;
 
 }
@@ -24,6 +24,7 @@ $image-height: 25vh;
         flex-direction: row;
         // justify-content: space-between;
         justify-content: start;
+        margin: 2vh;
     
         & button {
             background-color: $color-primary;
@@ -40,9 +41,9 @@ $image-height: 25vh;
         justify-content: space-between;
         width: 100%;
         padding: 1vh;
-        margin: 1vh;
+        margin: 5vh;
         gap: 2vh;
-    
+        
     }
 
     &__profile-img-box {

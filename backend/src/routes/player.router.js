@@ -5,11 +5,12 @@ import { validatePlayerTag } from "../controllers/playerTag.js";
 const router = Router()
 
 router.get('/search', async (req, res) => {
-    const { playerDetail } = req.body
+    const { inputTag } = req.query
+    console.log(inputTag)
     try {
-        const firstCharacterOfPlayerDetail = playerDetail.toString().split('')[0]
+        const firstCharacterOfPlayerDetail = inputTag.toString().split('')[0]
         if (firstCharacterOfPlayerDetail === "#") {
-            const playerTag = playerDetail.toString().slice(1)
+            const playerTag = inputTag.toString().slice(1)
 
             const isValid = validatePlayerTag(playerTag)
 
@@ -36,7 +37,7 @@ router.get('/search', async (req, res) => {
         
         const users = await prisma.user.findFirst({
             where: {
-                username: playerDetail
+                username: inputTag
             }
         })
         

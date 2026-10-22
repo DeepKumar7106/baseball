@@ -4,6 +4,7 @@ import Game from "./pages/Game"
 import Auth from "./pages/Auth"
 import Profile from "./pages/Profile"
 import Scoreboard from "./pages/Scoreboard"
+import Search from "./pages/Search"
 
 
 function App() {
@@ -11,9 +12,10 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element= {<Home /> } />
-        <Route path="/game" element= {<Game /> } />
         <Route path="/auth" element= {<Auth /> } />
+        <Route path="/game" element= {<Game /> } />
         <Route path="/me" element={<Profile />} />
+        <Route path="/search" element={<Search />} />
         <Route path="/scoreboard" element={<Scoreboard />} />
       </Routes>
       
