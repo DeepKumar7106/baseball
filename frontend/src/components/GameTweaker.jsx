@@ -1,6 +1,8 @@
 import Toss from "./home/Toss";
 import BallCountSelector from "./BallCountSelector";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
 import cpu from '/imgs/cpu.svg'
 import player from '/imgs/player.svg'
 import multiplayer from '/imgs/multiplayer.svg'
@@ -8,10 +10,15 @@ import multiplayer from '/imgs/multiplayer.svg'
 export default function GameTweaker({ gameDetails, setGameDetails }) {
     const [isMode, setIsMode] = useState(false)
     const [isToss, setIsToss] = useState(false)
-   
-    
+    const { isAuthenticated } = useAuth()
+    const navigate = useNavigate()
+
     const handleSinglePlayer = () => {
-        // check weather the user is logged in else redirect to login page
+        if (!isAuthenticated) {
+            navigate('/auth')
+            return
+        }
+
         setGameDetails({
             ...gameDetails,
             gameMode : "singlePlayer",
@@ -21,6 +28,11 @@ export default function GameTweaker({ gameDetails, setGameDetails }) {
     }
 
     const handlePlay = () => {
+        if (!isAuthenticated) {
+            navigate('/auth')
+            return
+        }
+
         // if the mode is selected then allowed or else throw an error
         if (!isMode) {
             // visual update saying to select the mode

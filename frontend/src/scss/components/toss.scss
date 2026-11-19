@@ -8,8 +8,8 @@
     background: 
         radial-gradient(
             circle,
-            color.adjust($color-accent, $lightness: -50%, $saturation: 100%),
-            color.adjust($color-accent, $lightness: -40%, $saturation: -10%)
+            color.adjust($color-accent, $lightness: -90%, $saturation: 100%),
+            color.adjust($color-accent, $lightness: -70%, $saturation: 100%)
         )
     ;
     position: relative;
@@ -17,110 +17,67 @@
     anchor-name: --toss-section;
     @include flex-center(row);
     
-    // doors
-    &__doors {
-        // display: none;
-        width: 25vw;
+    & img {
         height: 100%;
-        position: absolute;
-        background: yellow;
-        left: 0;
-        transform-style: preserve-3d;
-        transform: translateZ(3px);
-        
-        &::after {
-            content: "";
-            background: red;
-            position: absolute;
-            height: 100%;
-            width: 100%;
-            top: anchor(top);
-            transform: 
-                translateX(100%)  
-                translateZ(-1px);
-            }
-            
-        }
-        
-        & .right {
-            // Try right: 0;
-            left: 75%;
-            
-            &::after {
-                transform: translateX(-100%) translateZ(-1px);
-            }
-            
-        }
+        width: 100%;
+        opacity: 0.2;
+        object-fit: cover;
+    }
     
-    $animate-door-duration: 1000ms;
-    $animate-door-timing: cubic-bezier(.28,.44,.59,.32);
-    .animate-left::after {
-        animation-name: animate-left-door;
-        animation-duration: $animate-door-duration;
-        animation-fill-mode: forwards;
-        animation-timing-function: $animate-door-timing;
-    }
-
-    @keyframes animate-left-door {
-        to {
-            transform: 
-                translateX(25%)  
-                translateZ(-1px);
-        }
-    }
-
-    .animate-right::after {
-        animation-name: animate-right-door;
-        animation-duration: $animate-door-duration;
-        animation-fill-mode: forwards;
-        animation-timing-function: $animate-door-timing;
-    }
-
-    @keyframes animate-right-door {
-        to {
-            transform: 
-                translateX(-25%)  
-                translateZ(-1px);
-        }
-    }
-
-    // buttons / tv
-    &__buttons-wrapper {
-        @include flex-center(row);
-        height: max-content;
-        background: color.adjust($color-primary, $lightness: -10%);
-        width: max-content;
-        padding: 5vh;
-        gap: 5vh;
-        transform: translateZ(1px);
-
-        &__buttons {
-            @include flex-center(column);
-            width: max-content;
-            gap: inherit;
-            & button {    
-                height: 10vh;
-                aspect-ratio: 1 / 1;
-                border-radius: 100vh;
-                background: red;
-                border: none;
-            }
-            & button:last-child {
-                background: $color-accent;
-            }    
-        }
-    }
-
     &__display {
-        height: 30vh;
-        aspect-ratio: 3 / 2;
-        background: $color-dark;
-        color: $color-secondary;
-        white-space: pre-line;
-        padding: 2vh;
-        font-family: 'Silkscreen',monospace;
-        font-size: 3vh;
+        height: 85vh;
+        width: 60vw;
+        background: color.adjust($color-accent, $lightness: -50%, $saturation: 50%);
+        position: absolute;
+        margin: auto;
+        transform-style: preserve-3d;
+        anchor-name: --toss-section-display;
+        padding: 1vw;
+
+        @include flex-center(column);
+        gap: 1vw;
+        justify-content: space-between;
     }
+
+   &__display-tui {
+        height: 65vh;
+        width: 100%;
+        // aspect-ratio: 16 / 9;
+        background: $color-dark;
+        font-family: 'Silkscreen';
+   }
+
+   &__button-box {
+       flex: 1;
+       width: 100%;
+       @include flex-center(row);
+       justify-content: space-between;
+    }
+    
+    &__button-box-options {
+        @include flex-center(row);
+        justify-content: start;
+        gap: 1vw;
+    }
+
+   &__buttons {
+    height: 15vh;
+    aspect-ratio: 1 / 1;
+    background-color: $color-accent;
+    border-radius: 100vh;
+   }
+
+   & .red {
+    background: #f00;
+   }
+
+   &__play {
+    height: 80%;
+    width: 10vw;
+    padding: 1vh 2vh;
+    font-size: $font-size-xxlarge;
+    text-align: center;
+    color: $color-light;
+    background-color: $color-primary;
+   }
 }
-
-

@@ -1,5 +1,8 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { createGame } from "../../scripts/game.api"
+
+const flipToss = () => Math.round(Math.random())
 
 export default function Toss({gameDetails, setGameDetails, isToss}) {
 
@@ -18,7 +21,7 @@ export default function Toss({gameDetails, setGameDetails, isToss}) {
             setTossMode("inningMode")
 
             // get a random value either 0 or 1 
-            const toss = Math.round(Math.random())
+            const toss = flipToss()
 
             // compare with the user click
             if (choice !== choiceList[toss]) {
@@ -57,47 +60,36 @@ export default function Toss({gameDetails, setGameDetails, isToss}) {
         setLoading(true) 
 
         try {
-            const response = await fetch ('http://localhost:5000/api/game', {
-                method: "POST",
-                headers : {
-                    "Content-Type" : "application/json"
-                },
-                body: JSON.stringify({})
+            const data = await createGame()
 
-            })
-            const data = await response.json()
-
-            if (!response.ok) {
-                throw new Error(`Error during creating game: ${data.error}`);
-            }
-            navigate(`/game`, { 
-                state:  {
+            navigate(`/game`, {
+                state: {
                     ...details,
-                    gameID : data.gameID
+                    gameID: data.gameID,
+                    cpuPlayerID: data.cpuPlayerID,
                 }
             })
         } catch (error) {
-            console.error("Failed to start local game:", err);
+            console.error("Failed to start game:", error)
         } finally {
-          setLoading(false);
+            setLoading(false)
         }
     }
 
     return (
         <>
             <section className="toss_section">
-                <div className={`toss_section__doors left ${isToss ? 'animate-left' : ''}`} ></div>
-                <div className={`toss_section__doors right ${isToss ? 'animate-right' : ''}`}></div>
-                <div className="toss_section__buttons-wrapper">
-                    <div className="toss_section__display">
-                        {!loading ? <div className="toss_section__display-text-wrapper">
-                            <p>Choose one button{!buttonChosen && <span>_</span>}</p>
-                            <p>{tossDisplayText}{buttonChosen && <span>_</span>}</p>
-                            {!playerTossResult && <p onClick={() => {navigatePlay(gameDetails)}}>Play</p>}
-                        </div> : <p>Creatina a game.....</p>}                    </div>
-                    <div className="toss_section__buttons-wrapper__buttons">
-                        <button onClick={() => {handleClick("red")}}></button>
-                        <button onClick={() => {handleClick("blue")}}></button>
+                <img src="/imgs/toss.jpg" alt="toss-bg" loading="lazy"/>
+                <div className="toss_section__display">
+                    <div className="toss_section__display-tui">
+                        {/* {outputScreenText} */}
+                    </div>
+                    <div className="toss_section__button-box">
+                        <div className="toss_section__button-box-options">
+                            <div className="toss_section__buttons blue"></div>
+                            <div className="toss_section__buttons red"></div>
+                        </div>
+                        <div className="toss_section__play">Play</div>
                     </div>
                 </div>
             </section>

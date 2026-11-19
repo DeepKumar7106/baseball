@@ -1,111 +1,124 @@
-import { Router } from "express";
-import bcrypt from "bcrypt"
+import { Router } from 'express'
+import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import { prisma } from "../lib/prisma.js";
-import { generatePlayerTag, generatePlayerTagHelper } from "../controllers/playerTag.js";
+import { prisma } from '../lib/prisma.js'
+import { generatePlayerTagHelper } from '../controllers/playerTag.js'
+import { CPU_USERNAME } from '../config.js'
 
 const router = Router()
 
-router.post('/register', async (req, res) => {
-    const {username, password, email} = req.body
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PASSWORD_MIN_LENGTH = 8
+const PASSWORD_MAX_LENGTH = 72
+const USERNAME_MIN_LENGTH = 3
+const USERNAME_MAX_LENGTH = 32
 
-    if (!username || !password || !email) {
-        return res.status(400).json({ error: "All profile fields are required." });
+router.post('/register', async (req, res) => {
+    const { username: rawUsername, password, email: rawEmail } = req.body ?? {}
+
+    const username = typeof rawUsername === 'string' ? rawUsername.trim() : ''
+    const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
+
+    if (!username || typeof password !== 'string' || !email) {
+        return res.status(400).json({ error: 'All profile fields are required.' })
     }
 
-    if (password.length < 8) {
-        return res.status(400).json({ error: "Password must be at least 8 characters long." });
+    if (username.length < USERNAME_MIN_LENGTH || username.length > USERNAME_MAX_LENGTH) {
+        return res.status(400).json({
+            error: `Username must be between ${USERNAME_MIN_LENGTH} and ${USERNAME_MAX_LENGTH} characters.`,
+        })
+    }
+
+    if (username.toLowerCase() === CPU_USERNAME.toLowerCase()) {
+        return res.status(400).json({ error: 'That username is reserved.' })
+    }
+
+    if (!EMAIL_PATTERN.test(email)) {
+        return res.status(400).json({ error: 'Please provide a valid email address.' })
+    }
+
+    if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+        return res.status(400).json({
+            error: `Password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters long.`,
+        })
     }
 
     try {
-        const existingUser = await prisma.user.findFirst({
-            where: {
-                username: username 
-            }
+        const existingUser = await prisma.user.findUnique({
+            where: { username }
         })
 
         if (existingUser) {
-            return res.status(400).json({ error: "Username already registered." });
+            return res.status(400).json({ error: 'Username already registered.' })
         }
-        
+
         const playerTag = await generatePlayerTagHelper()
+        const hashedPassword = await bcrypt.hash(password, 10)
 
-        const saltRound = 10
-        const hashedPassword = await bcrypt.hash(password, saltRound)
-
-        const newUser = await prisma.user.create ({
-            data : {
-                username: username,
+        const newUser = await prisma.user.create({
+            data: {
+                username,
                 password: hashedPassword,
-                email: email,
-                playerTag: playerTag,
+                email,
+                playerTag,
             }
         })
 
         return res.status(201).json({
             success: true,
-            message: "User created, You can Login now",
-            userId: newUser.id
+            message: 'User created, You can Login now',
+            userId: newUser.id,
         })
-
     } catch (error) {
-        console.error("Database Transaction Error:", error);
-        return res.status(500).json({ error: "Internal server anomaly occurred during save." });
+        console.error('Database Transaction Error:', error)
+        return res.status(500).json({ error: 'Internal server anomaly occurred during save.' })
     }
 })
 
 router.post('/login', async (req, res) => {
-    // destructuring the data from the frontend
-    const { username, password} = req.body
-    
-    
-    // checking for the fields to contain data
-    if (!username || !password) {
-        return res.status(400).json({ error: "All profile fields are required." });
+    const { username: rawUsername, password } = req.body ?? {}
+
+    const username = typeof rawUsername === 'string' ? rawUsername.trim() : ''
+
+    if (!username || typeof password !== 'string' || !password) {
+        return res.status(400).json({ error: 'All profile fields are required.' })
     }
-    
+
     try {
-        // fetch the username to check with the user has registered
         const user = await prisma.user.findUnique({
-            where: {
-                username: username
-            }
+            where: { username }
         })
-        
-        // if the user does not exist, send back error msg to frontend
+
         if (!user) {
-            return res.status(404).json({error: "The user does not exist!"})
+            return res.status(401).json({ error: 'Username or password is incorrect!' })
         }
-        
-        // check the password whether it is correct or not
+
         const checkPW = await bcrypt.compare(password, user.password)
-        
+
         if (!checkPW) {
-            return res.status(400).json({error: "Username or password is incorrect!"})
+            return res.status(401).json({ error: 'Username or password is incorrect!' })
         }
-        
-        // if everything matches log the user in
-        // assigning a JWT token to the user
+
         const token = jwt.sign(
             { id: user.id, username: user.username },
             process.env.JWT_SECRET,
-            { expiresIn: '7d' } // how long the user can stay logged, before re login required
+            { expiresIn: '7d' }
         )
-        
-        
-        // return the token and user details
+
         return res.status(200).json({
             success: true,
-            message: "You are logged in",
+            message: 'You are logged in',
             token,
-            user : { id: user.id, username: user.username },
+            user: {
+                id: user.id,
+                username: user.username,
+                playerTag: user.playerTag,
+            },
         })
-        
     } catch (error) {
-        console.error("Database Transaction Error:", error);
-        return res.status(500).json({ error: "Internal server anomaly occurred during save." });
+        console.error('Database Transaction Error:', error)
+        return res.status(500).json({ error: 'Internal server anomaly occurred during save.' })
     }
-    
 })
 
 export default router

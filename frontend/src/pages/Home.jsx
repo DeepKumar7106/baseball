@@ -2,7 +2,7 @@ import { useState } from "react";
 import Scoreboard from "../components/home/Scoreboard";
 import HomeHero from "../components/home/HomeHero";
 import GameTweaker from "../components/GameTweaker";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function Home() { 
     const { user, isAuthenticated } = useAuth()

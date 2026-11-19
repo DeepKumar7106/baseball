@@ -25,3 +25,9 @@ dist-ssr
 
 /src/generated/prisma
 .env
+.env.example
+.env.*
+
+AGENTS.md
+AUDIT.md
+PROJECT_LOG.md

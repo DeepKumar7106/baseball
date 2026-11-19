@@ -1,16 +1,11 @@
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../../context/AuthContext"
+import { Navigate } from "react-router-dom"
+import { useAuth } from "../../context/useAuth"
 
 export default function PlayerProfile() {
     const { user, isAuthenticated } = useAuth()
-    const navigate = useNavigate()
-
-    
-
 
     if (!isAuthenticated) {
-        navigate('/login')
-        return
+        return <Navigate to="/auth" replace />
     }
 
     return (
@@ -25,8 +20,8 @@ export default function PlayerProfile() {
                     <div className="player-profile-section__profile-img-box"></div>
                     <div className="player-profile-section__player-details">
                         <div className="player-profile-section__player-details__text">
-                            <h2>Konata Izumi</h2>
-                            <h3>#7106DEEP</h3>
+                            <h2>{user.username}</h2>
+                            <h3>{user.playerTag ? `#${user.playerTag}` : "#unknown"}</h3>
                         </div>
                         <div className="player-profile-section__player-details__button-wrapper">
                             <button className="player-profile-section__player-details__button button-1">add friend</button>
@@ -36,22 +31,24 @@ export default function PlayerProfile() {
                     <div className="player-profile-section__player-stats">
                         {/* could use a map */}
                         <table>
-                            <tr>
-                                <td>Game</td>
-                                <td>999</td>
-                            </tr>
-                            <tr>
-                                <td>won</td>
-                                <td>##</td>
-                            </tr>
-                            <tr>
-                                <td>Highscore</td>
-                                <td>999</td>
-                            </tr>
-                            <tr>
-                                <td>last game</td>
-                                <td>won</td>
-                            </tr>
+                            <tbody>
+                                <tr>
+                                    <td>Game</td>
+                                    <td>999</td>
+                                </tr>
+                                <tr>
+                                    <td>won</td>
+                                    <td>##</td>
+                                </tr>
+                                <tr>
+                                    <td>Highscore</td>
+                                    <td>999</td>
+                                </tr>
+                                <tr>
+                                    <td>last game</td>
+                                    <td>won</td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>

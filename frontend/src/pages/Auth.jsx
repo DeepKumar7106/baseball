@@ -1,4 +1,5 @@
-import { useAuth } from "../context/AuthContext"
+import { useAuth } from "../context/useAuth"
+import { API_URL } from "../scripts/config"
 import { useProfanityChecker } from "glin-profanity/react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
@@ -24,7 +25,7 @@ export default function Auth() {
                 return
             }
 
-            const response = await fetch("http://localhost:5000/api/auth/login", {
+            const response = await fetch(`${API_URL}/api/auth/login`, {
                 method: "POST",
                 headers: {
                     "Content-Type" : "application/json",
@@ -46,7 +47,7 @@ export default function Auth() {
             
             navigate('/')
         } catch (error) {
-            setMessage(error)
+            setMessage(error.message)
             console.log(`Error during login: ${error}`)
         }
     }
@@ -69,7 +70,7 @@ export default function Auth() {
             // if the username is valid and pw are confirmed, send data to backend
             
             // define the packet (address and msg)
-            const response = await fetch("http://localhost:5000/api/auth/register", {
+            const response = await fetch(`${API_URL}/api/auth/register`, {
                 method: "POST",
                 headers: {
                     "Content-Type" : "application/json",
@@ -87,7 +88,7 @@ export default function Auth() {
             setIsLogin(true)
             
         } catch (error) {
-            setMessage(error)
+            setMessage(error.message)
             console.error("An error occurred during processing:", error);
         }
     }
