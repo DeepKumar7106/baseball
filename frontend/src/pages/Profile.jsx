@@ -5,8 +5,10 @@ export default function Profile() {
     return (
         <>
             <main className="player-page-main">
-                <PlayerProfile />
-                <PlayerInformation />
+                <div className="player-page-info-container">
+                    <PlayerProfile />
+                    <PlayerInformation />
+                </div>
             </main>
         </>
     )

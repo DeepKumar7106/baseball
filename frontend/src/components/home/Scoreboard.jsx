@@ -1,7 +1,9 @@
 export default function Scoreboard() {
     return (
         <section className="section__scoreboard">
-            <h2 className="section__scoreboard__heading">Top scores</h2>
+            <h2 className="section__scoreboard__heading">
+                have a look at your<br />
+                <span>top scores</span></h2>
             <table>
                 <thead>
                     <tr>

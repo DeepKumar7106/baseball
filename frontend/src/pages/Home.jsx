@@ -2,6 +2,7 @@ import { useState } from "react";
 import Scoreboard from "../components/home/Scoreboard";
 import HomeHero from "../components/home/HomeHero";
 import GameTweaker from "../components/GameTweaker";
+import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/useAuth";
 
 export default function Home() { 
@@ -20,6 +21,7 @@ export default function Home() {
                 <HomeHero></HomeHero>
                 <GameTweaker gameDetails={gameDetails} setGameDetails={setGameDetails}></GameTweaker>
                 <Scoreboard></Scoreboard>
+                <Footer></Footer>
             </main>
         </>
     )

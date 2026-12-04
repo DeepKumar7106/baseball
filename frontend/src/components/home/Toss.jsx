@@ -7,56 +7,48 @@ const flipToss = () => Math.round(Math.random())
 export default function Toss({gameDetails, setGameDetails, isToss}) {
 
     const [tossMode, setTossMode] = useState("color") // defines whether choosing to bat/ball or head/tai
-    const [tossDisplayText, setTossDisplayText] = useState("") // stores text
-    const [buttonChosen, setButtonChosen] = useState(false) // defines the visibility of the text '_'
-    const [playerTossResult, setPlayerTossResult] = useState(true) // defines the visibility of the text '_'
+    const [tossDisplayText, setTossDisplayText] = useState("Choose a color for the toss\n") // stores text
+    const [isRedirect, setIsRedirect] = useState(false) // defines the state of play button
     const [loading, setLoading] = useState(false) // loading screen
     const navigate = useNavigate()
     
     const handleClick = (choice) => {
-        setButtonChosen(true)
-        const choiceList = ["red", "blue"]
+        console.log(choice)
+        // maping for the colors
+        const colorMaps = {
+            0 : "blue",
+            1 : "red",
+            "blue" : "bat",
+            "red" : "ball",
+        }
         if (tossMode === "color") {
-            // update the tossMode
-            setTossMode("inningMode")
+            const randomValue = Math.round(Math.random())
+            
+            setTossMode("innings")
 
-            // get a random value either 0 or 1 
-            const toss = flipToss()
-
-            // compare with the user click
-            if (choice !== choiceList[toss]) {
-                // user lost the toss 
-                setPlayerTossResult(false)
-                
-                // let the computer select the inning mode 
-                const computerChoice = computerSelect()
-                setGameDetails({
-                    ...gameDetails,
-                    inningMode: computerChoice === "ball" ? "batting" : "balling"
-                })
-
-                setTossDisplayText(`you have lost the toss.:(\n opponent chose ${computerChoice}`)
+            let outcomeText = ""
+            if (choice !== colorMaps[randomValue]) {
+                outcomeText = `You lost the toss!\n$Opponent choose to ${computerSelect()}\n`
+                setTossDisplayText(prevText => prevText + outcomeText)
+                setIsRedirect(true)
                 return
             }
-            
-            // update the UI accordingly
-            setTossDisplayText(`you have won the toss\nRed : Bat\nBlue : Ball`)
-        } else {
-            // if choice is red then bat or else ball
-            // update the data packet to set the choice
-            const playerChoice = choice === "red" ? "batting" : "balling"
-            const updatedGameDetails = {
-                ...gameDetails,
-                inningMode: playerChoice,
-            }
-
-            setGameDetails(updatedGameDetails)
-            
-            navigatePlay(updatedGameDetails)
+            outcomeText = `$You won the toss!\n$Choose one\n$Blue : Bat\n$Red : Ball\n`
+            setTossDisplayText(prevText => prevText + outcomeText)
+            // append to the display text
+            return
+        } else if (tossMode === "innings") {
+            setTossDisplayText(prevText => prevText + `$You chose to ${colorMaps[choice]}`)
+            setIsRedirect(true)
         }
+        
     }
 
     const navigatePlay = async (details = gameDetails) => {
+        if (!isRedirect) {
+            return
+        }
+
         setLoading(true) 
 
         try {
@@ -81,15 +73,24 @@ export default function Toss({gameDetails, setGameDetails, isToss}) {
             <section className="toss_section">
                 <img src="/imgs/toss.jpg" alt="toss-bg" loading="lazy"/>
                 <div className="toss_section__display">
-                    <div className="toss_section__display-tui">
-                        {/* {outputScreenText} */}
-                    </div>
+                    <pre className="toss_section__display-tui">
+                        {tossDisplayText}
+                    </pre>
                     <div className="toss_section__button-box">
                         <div className="toss_section__button-box-options">
-                            <div className="toss_section__buttons blue"></div>
-                            <div className="toss_section__buttons red"></div>
+                            <div 
+                                onClick={() => {handleClick("blue")}}
+                                className="toss_section__buttons blue
+                            "></div>
+                            <div 
+                                onClick={() => {handleClick("red")}}
+                                className="toss_section__buttons red
+                            "></div>
                         </div>
-                        <div className="toss_section__play">Play</div>
+                        <div
+                            onClick={() => {navigatePlay({gameDetails})}}
+                            className="toss_section__play"
+                        >Play</div>
                     </div>
                 </div>
             </section>

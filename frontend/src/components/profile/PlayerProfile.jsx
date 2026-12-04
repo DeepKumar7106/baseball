@@ -13,7 +13,7 @@ export default function PlayerProfile() {
             <section className="player-profile-section">
                 <div className="player-profile-section__nav">
                     <button>
-                        home
+                        -home
                     </button>
                 </div>
                 <div className="player-profile-section__profile">
@@ -28,28 +28,15 @@ export default function PlayerProfile() {
                             <button className="player-profile-section__player-details__button button-2">match</button>
                         </div>
                     </div>
-                    <div className="player-profile-section__player-stats">
+                    <div className="player-profile-section__player-share">
                         {/* could use a map */}
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <td>Game</td>
-                                    <td>999</td>
-                                </tr>
-                                <tr>
-                                    <td>won</td>
-                                    <td>##</td>
-                                </tr>
-                                <tr>
-                                    <td>Highscore</td>
-                                    <td>999</td>
-                                </tr>
-                                <tr>
-                                    <td>last game</td>
-                                    <td>won</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <button>copy link</button>
+                        <div>
+                            <div className="twitch"></div>
+                            <div className="discord"></div>
+                            <div className="insta"></div>
+                            <div className="yt"></div>
+                        </div>
                     </div>
                 </div>
             </section>

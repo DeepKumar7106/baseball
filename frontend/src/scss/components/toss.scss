@@ -45,6 +45,9 @@
         // aspect-ratio: 16 / 9;
         background: $color-dark;
         font-family: 'Silkscreen';
+        color: $color-primary;
+  
+        paint-order: stroke fill;
    }
 
    &__button-box {

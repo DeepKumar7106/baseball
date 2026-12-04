@@ -29,23 +29,26 @@
         list-style: none;
         font-size: $font-size-large;
         align-content: center;
-    }
-    
-    &__menu-ul li{
-        margin-top: 1rem;
-        color: color.adjust($color-light, $alpha: -0.2);
-    }
-   
-    &__menu-ul .active-main-menu  {
-        border-left: 1vh solid blue;
-        padding-left: 1vh;
-        font-size: $font-size-xlarge;
-        background: 
+        
+        
+        & .menu-list-text{
+            transition: all 50ms ease-out 20ms;
+            transition: font-size 150ms ease-out 50ms;
+            margin-top: 1rem;
+            color: color.adjust($color-light, $alpha: -0.2);
+        }
+        
+        & .menu-list-text:hover {
+            border-left: 1vh solid blue;
+            padding-left: 1vh;
+            font-size: $font-size-xlarge;
+            background: 
             linear-gradient(
                 to left,
-                color.adjust($color-light, $alpha: -0.9), 
+                color.adjust($color-light, $alpha: -1), 
                 color.adjust($color-light, $alpha: -0.8));
-
+                
+            }
     }
     
     &__profile-wrapper {
