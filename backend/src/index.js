@@ -4,6 +4,7 @@ import cors from 'cors'
 import auth from './routes/auth.router.js'
 import game from './routes/game.router.js'
 import player from './routes/player.router.js'
+import friend from './routes/friend.router.js'
 import { DEFAULT_CORS_ORIGINS } from './config.js'
 
 if (!process.env.JWT_SECRET) {
@@ -26,6 +27,7 @@ const PORT = process.env.PORT || 5000
 app.use('/api/auth', auth)
 app.use('/api/game', game)
 app.use('/api/player', player)
+app.use('/api/friend', friend)
 
 app.use((req, res) => {
     return res.status(404).json({ error: 'Route not found.' })

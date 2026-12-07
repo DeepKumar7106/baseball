@@ -8,7 +8,15 @@ $image-height: 15vh;
 .player-page-main {
     width: 100vw;
     height: 100vh;
-    background-color: color.adjust($color-accent, $saturation: -50%, $lightness: -50%); // add gradient
+    background-color: color.adjust($color-accent, $saturation: -60%, $lightness: -60%); // add gradient
+    background-image: 
+        radial-gradient(
+            at center, 
+            color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
+            color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
+            transparent 3.5px);
+    background-size: 5vh 5vh;
+
     align-content: center;
 }
 
@@ -16,12 +24,26 @@ $image-height: 15vh;
     height: 80vh;
     width: 80vw;
     margin: auto;
-    background-color: color.adjust($color-accent, $saturation: -50%, $lightness: -40%); // add gradient
-    border: 2px solid color.adjust($color-accent, $saturation: -50%, $lightness: -25%);
+    background-color: color.adjust($color-accent, $saturation: -40%, $lightness: -55%); // add gradient
+    border: 2px solid color.adjust($color-accent, $saturation: -50%, $lightness: -45%);
     border-radius: 2rem;
     // opacity: 50%;
     align-content: baseline;
     justify-items: center;
+    position: relative;
+
+    & img {
+        height: 100%;
+        width: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+        object-position: top;
+        opacity: 0.2;
+        position: absolute;
+        top: 0;
+        left: 0;
+        filter: blur(5px)
+    }
 }
 
 .player-information-section,
@@ -32,7 +54,6 @@ $image-height: 15vh;
 }   
 .player-profile-section {
     gap: 1rem;
-    height: max-content;
     &__nav {
         width: 100%;
         flex-direction: row;
@@ -49,7 +70,7 @@ $image-height: 15vh;
             color: $color-light;
         }
     }
-
+    
     &__profile {
         @include flex-center(row);
         justify-content: space-evenly;
@@ -59,21 +80,21 @@ $image-height: 15vh;
         gap: 2vh;
         
     }
-
+    
     &__profile-img-box {
         height: $image-height;
         aspect-ratio: 1 / 1;
         border-radius: calc($image-height * 0.4);
         background: color.adjust($color-accent, $lightness: -20%);
     }
-
+    
     &__player-details {
         width: 40%;
         @include flex-center(column);
         // justify-content: space-around;
         align-items: start;
         height: $image-height;
-
+        
         &__text {
             & h2,
             & h3 {
@@ -81,7 +102,7 @@ $image-height: 15vh;
                 font-weight: 100;
                 font-style: normal;
                 color: $color-light;
-
+                
             }
             & h3 {
                 color: $color-shadow-light;
@@ -105,50 +126,51 @@ $image-height: 15vh;
             color: $color-light;
             font-size: 2vh;
         }
-
+        
         & .button-1 {
             background-color: $color-primary;
             color: $color-dark;
         }
     }
-
+    
     &__player-share{
-       width: 40%;
-       height: 100%;
+        width: 40%;
+        height: 100%;
         justify-items: center;
         align-content: center;
-
-       & button {
-        font-size: 2vh;
-        color: $color-shadow-dark;
-        font-weight: 100;
-        border: 1px solid $color-shadow-light;
-        border-radius: 1vh;
-        padding: 1vh;
-        width: 100%;
-        margin-block: 1vw;
-        background: transparent;
-        color: $color-light;
-       }
-
-       & div {
-        @include flex-center(row);
-        width: 100%;
-        justify-content: space-evenly;
-        padding: 1vh;
-        height: 10vh;
-        & div {
-            height: 8vh;
-            width: 20%;
-            aspect-ratio: 1 / 1;
-            background: rgb(219, 243, 0);
-
+        
+        & button {
+            font-size: 2vh;
+            color: $color-shadow-dark;
+            font-weight: 100;
+            border: 1px solid $color-shadow-light;
+            border-radius: 1vh;
+            padding: 1vh;
+            width: 100%;
+            margin-block: 1vw;
+            background: transparent;
+            color: $color-light;
         }
-       }
+        
+        & div {
+            @include flex-center(row);
+            width: 100%;
+            justify-content: space-evenly;
+            padding: 1vh;
+            height: 10vh;
+            & div {
+                height: 8vh;
+                width: 20%;
+                aspect-ratio: 1 / 1;
+                background: rgb(219, 243, 0);
+                
+            }
+        }
     }
 }
 
 .player-information-section {
+    height: 60%;
     &__nav {
         width: 100%;
         gap: 1rem;
@@ -170,10 +192,10 @@ $image-height: 15vh;
             height: 100%;
             width: 50%;
             border-radius: 2vh;
-            background: color.adjust($color-accent, $saturation: -30%, $lightness: -50%, $alpha: 0.3);
+            background: color.adjust($color-accent, $saturation: -60%, $lightness: -50%, $alpha: 0.3);
         }
     }
-
+    
     &__container-last-match {
         padding: 2vh;
         & h2 {
@@ -196,7 +218,7 @@ $image-height: 15vh;
                 font-size: 3vh;
             }
         }
-
+        
         & .opponent-player {
             @include flex-center(row);
             height: max-content;
@@ -205,20 +227,83 @@ $image-height: 15vh;
             width: 100%;
             justify-content: start;
             padding: 1vh;
-
+            
             & .profile-img {
                 height: 10vh;
                 width: 10vh;
                 background-color: $color-primary;
                 border-radius: 4vh;
                 border: none;
-
+                
                 & img {
                     height: 100%;
                     aspect-ratio: 1 / 1;
                     object-fit: cover;
                     border-radius: inherit;
                 }
+            }
+        }
+    }
+    
+    &__container-stats {
+        padding: 1vh;
+        & > div {
+            width: 100%;   
+            border-radius: 1vh;
+            background: color.adjust($color-accent, $saturation: -50%, $lightness: -45%, $alpha: 1);
+            // color: $color-primary;
+        }
+    }
+
+    &__container-stats-circles {
+        padding: 1vh;
+        @include flex-center(row);
+        justify-content: space-evenly;
+        text-align: center;
+
+        & > div {
+            color: $color-primary;
+            font-weight: 100;
+            font-family: Silkscreen;
+            .circle {
+                height: 10vh;
+                width:  10vh;
+                border-radius: 100vh;
+                background: transparent;
+                position: relative;
+                align-content: center;
+                margin: 1vh;
+                isolation: isolate;
+            }
+
+            .circle::after {
+                $ring-width: 0.5vh;
+
+                $remaining-gradient-angle: calc(100% - var(--stop));
+                content: '';
+                position: absolute;
+                inset: -$ring-width;
+                border-radius: inherit;
+                background-image: conic-gradient(
+                    from 0deg at 50% 50%, 
+                        #00FFFFFF 0% var(--stop, 0%), 
+                        #073AFFFF var(--stop, 0%) 100%
+                );
+
+                background-position: 0px 0px;
+                
+                z-index: -1;
+
+                // Carve out the inner area so .circle's background is visible
+                -webkit-mask:
+                    linear-gradient(#fff 0 0) content-box,
+                    linear-gradient(#fff 0 0);
+                -webkit-mask-composite: xor;
+                mask:
+                    linear-gradient(#fff 0 0) content-box,
+                    linear-gradient(#fff 0 0);
+                mask-composite: exclude;
+                padding: $ring-width;
             }
         }
     }

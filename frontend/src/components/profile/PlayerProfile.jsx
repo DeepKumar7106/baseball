@@ -1,13 +1,9 @@
-import { Navigate } from "react-router-dom"
 import { useAuth } from "../../context/useAuth"
+import Friendship from "./Friendship"
 
-export default function PlayerProfile() {
-    const { user, isAuthenticated } = useAuth()
-
-    if (!isAuthenticated) {
-        return <Navigate to="/auth" replace />
-    }
-
+export default function PlayerProfile({ mode, user }) {
+    const isOwnProfile = mode === "self"
+    const { user:sender } = useAuth()
     return (
         <>
             <section className="player-profile-section">
@@ -23,10 +19,7 @@ export default function PlayerProfile() {
                             <h2>{user.username}</h2>
                             <h3>{user.playerTag ? `#${user.playerTag}` : "#unknown"}</h3>
                         </div>
-                        <div className="player-profile-section__player-details__button-wrapper">
-                            <button className="player-profile-section__player-details__button button-1">add friend</button>
-                            <button className="player-profile-section__player-details__button button-2">match</button>
-                        </div>
+                        {!isOwnProfile && <Friendship sender={sender.id} receiver={user.id}></Friendship>}
                     </div>
                     <div className="player-profile-section__player-share">
                         {/* could use a map */}

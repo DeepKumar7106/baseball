@@ -1,10 +1,12 @@
 import { useState } from "react"
 import { API_URL } from "../scripts/config"
+import { useNavigate } from "react-router-dom"
 
 export default function Search() {
     const [isSearching, setIsSearching] = useState(false)
     const [player, setPlayer] = useState(null)
     const [error, setError] = useState("")
+    const navigate = useNavigate()
 
     const searchPlayer = async (e) => {
         e.preventDefault()
@@ -38,7 +40,9 @@ export default function Search() {
                 throw new Error(data.error || "Search failed")
             }
 
-            setPlayer(data.user)
+            navigate(`/u/${encodeURIComponent(inputTag)}`, 
+                { state: data.user }
+            )
         } catch (searchError) {
             setError(searchError.message)
         } finally {
@@ -71,23 +75,6 @@ export default function Search() {
                         <img src="/imgs/playerNotFound.png" alt="Player not found" />
                         <h2>{error}</h2>
                     </div>
-                )}
-
-                {!isSearching && player && (
-                    <section className="player-profile-section">
-                        <div className="player-profile-section__profile">
-                            <div className="player-profile-section__profile-img-box"></div>
-                            <div className="player-profile-section__player-details">
-                                <div className="player-profile-section__player-details__text">
-                                    <h2>{player.username}</h2>
-                                    <h3>#{player.playerTag}</h3>
-                                </div>
-                                <div className="player-profile-section__player-details__button-wrapper">
-                                    <p>Joined {new Date(player.createdAt).toLocaleDateString()}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
                 )}
             </main>
         </>
