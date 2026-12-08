@@ -36,7 +36,7 @@ export default function Profile({ mode = "self", user = null}) {
         <>
             <main className="player-page-main">
                 <div className="player-page-info-container">
-                    <img src="/imgs/profilebg.jpg" alt="" />
+                    {/* <img src="/imgs/profilebg.jpg" alt="" /> */}
                     {player? (
                         <div>
                             <PlayerProfile mode = {mode} user = {player} />

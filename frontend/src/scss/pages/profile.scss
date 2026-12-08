@@ -116,21 +116,6 @@ $image-height: 15vh;
             justify-self: end;
             margin-block-start: 2vh;
         }
-        &__button {
-            width: 10vh;
-            padding-block: 1vh;
-            padding-inline: auto;
-            background: $color-accent;
-            border: none;
-            border-radius: 1vh;
-            color: $color-light;
-            font-size: 2vh;
-        }
-        
-        & .button-1 {
-            background-color: $color-primary;
-            color: $color-dark;
-        }
     }
     
     &__player-share{
@@ -168,6 +153,26 @@ $image-height: 15vh;
         }
     }
 }
+
+// friendship components
+
+.player-profile-section__player-details__button {
+    width: 10vh;
+    padding-block: 1vh;
+    padding-inline: auto;
+    background: $color-accent;
+    border: none;
+    border-radius: 1vh;
+    color: $color-light;
+    font-size: 2vh;
+}
+
+.player-profile-section__player-details__button-wrapper > .button-1 {
+    background-color: $color-primary;
+    color: $color-dark;
+}
+
+// player information components
 
 .player-information-section {
     height: 60%;

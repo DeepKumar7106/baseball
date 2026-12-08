@@ -33,10 +33,19 @@ app.use((req, res) => {
     return res.status(404).json({ error: 'Route not found.' })
 })
 
-app.use((error, req, res, next) => {
-    console.error('Unhandled request error:', error)
-    return res.status(500).json({ error: 'Internal server error.' })
-})
+app.use((err, req, res, next) => {
+    if (err?.type === "request.aborted" || err?.code === "ECONNABORTED") {
+      return; // Client disconnected mid-request; do not call res.json()
+    }
+  
+    console.error("Express error:", err);
+    if (!res.headersSent) {
+      res.status(err.status || 500).json({
+        success: false,
+        message: err.message || "Internal server error",
+      });
+    }
+});
 
 app.listen(PORT, () => {
     console.log(` Server is successfully running on http://localhost:${PORT}`)

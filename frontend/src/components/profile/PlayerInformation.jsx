@@ -74,7 +74,7 @@ export default function PlayerInformation({ user }) {
                     </div>
                     <div className="player-information-section__container-stats">
                         <div className="player-information-section__container-stats-circles"
-                           style={{ "--stop": `${playerStat.safeStop ? playerStat.safeStop : 100}%` }}
+                           style={{ "--stop": `${playerStat?.safeStop ? playerStat?.safeStop : 100}%` }}
                         >
                             <div className="highscore">
                                 <div className="circle">

@@ -1,28 +1,64 @@
-function addFriend() {
+async function addFriend( tom, jerry ) {
+    const res = await fetch('http://localhost:5000/api/friend/add', {
+        method : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tom, jerry })
+    })
+    if (!res.ok) {
+        throw new Error(`Error during creating friendship, ${res.status}`)
+    }
 
+    return { status: res.status, body: res.body }
 }
 
-function removeFriend() {
-
+async function removeFriend( tom, jerry ) {
+    console.log("triggered")
+    const res = await fetch('http://localhost:5000/api/friend/remove', {
+        method : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tom, jerry })
+    })
+    if (!res.ok) {
+        throw new Error(`Error during removing friendship, ${res.status}`)
+    }
+    
+    return { status: res.status, body: res.body }
+    
 }
 
-function blockFriend() {
-
+async function blockFriend( tom, jerry ) {
+    const res = await fetch('http://localhost:5000/api/friend/block', {
+        method : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tom, jerry })
+    })
+    if (!res.ok) {
+        throw new Error(`Error during blocking friendship, ${res.status}`)
+    }
+    
+    return { status: res.status, body: res.body }
+    
 }
 
-function acceptFriend() {
-
-}
-
-function rejectFriend() {
+async function acceptFriend( tom, jerry ) {
+    const res = await fetch('http://localhost:5000/api/friend/accept', {
+        method : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tom, jerry })
+    })
+    if (!res.ok) {
+        throw new Error(`Error during accepting friendship, ${res.status}`)
+    }
+    
+    return { status: res.status, body: res.body }
 
 }
 
 async function checkFriendship(tom, jerry, signal) {
     const res = await fetch('http://localhost:5000/api/friend/check', {
         method : "POST",
-        headers: { "Content-Type": "applcation/json" },
-        body: JSON.stringify({ tom, jerry}),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tom, jerry }),
         signal
     })
 
@@ -33,4 +69,4 @@ async function checkFriendship(tom, jerry, signal) {
     return res.json()
 }
 
-export { addFriend, removeFriend, blockFriend, acceptFriend, rejectFriend, checkFriendship }
+export { addFriend, removeFriend, blockFriend, acceptFriend, checkFriendship }

@@ -8,10 +8,8 @@ const router = Router()
 // REJECTED (or DECLINED)	Recipient declined the request	Hides from pending lists. (MVP shortcut: deleting the row on decline or unfriend keeps the schema simpler and avoids unique-constraint collisions on re-requests.)
 // BLOCKED (optional)	One user blocked the other	Prevents future friend requests or 1v1 challenges between those two IDs.
 
-router.post('/check', async (req, res) => {
-    const { tom, jerry } = req.body()
-
-    const friendship = await prisma.friendship.findFirst({
+const isFriendship = async ( tom , jerry ) => {
+    return await prisma.friendship.findFirst({
         where: {
             OR: [
                 { senderID: tom, receiverID: jerry },
@@ -19,22 +17,210 @@ router.post('/check', async (req, res) => {
             ]
         }
     })
+}
 
-    if (!friendship) {
-        return { state: "NONE", canSendRequest: true}
+router.post('/check', async (req, res) => {
+    const { tom, jerry } = req.body
+    console.log("checking,,,")
+    if (!tom || !jerry) {
+        return res.status(400).json({ error: 'A player id is required.' })
     }
 
+    const friendship = await isFriendship()
+    
+    if (!friendship) {
+        return res.status(200).json({
+            success: true,
+            message: "No friend ship found",
+            body: {
+                state: "NONE",
+                canSendRequest: true,
+            }
+        })
+    }
+    
+    let messageBody = {}
     switch (friendship.status) {
         case "PENDING":
-            return {
+            messageBody = {
                 state: friendship.senderID === tom ? "OUTGOING_PENDING" : "INCOMING_PENDING",
                 canSendRequest: false,
             };
-        case "ACCEPTED":
-            return { state: "FRIENDS", canSendRequest: false };
-        case "BLOCKED":
-            return { state: "BLOCKED", canSendRequest: false };
-        default:
-            return { state: "UNKNOWN", canSendRequest: false };
+            break
+            case "ACCEPTED":
+                messageBody = { state: "FRIENDS", canSendRequest: false };
+                break
+                case "BLOCKED":
+                    messageBody = { state: "BLOCKED", canSendRequest: false };
+                    break
+                    default:
+                        messageBody = { state: "UNKNOWN", canSendRequest: false };
+                        break
+                    }
+                    
+                    return res.status(200).json({
+                        success: true,
+        message: 'Status found',
+        body: messageBody,
+    })
+})
+
+router.post('/add', async ( req, res) => {
+    try {
+        console.log("adding,,,")
+        const { tom, jerry } = req.body
+        
+        if (!tom || !jerry) {
+            return res.status(400).json({ 
+                success: false,
+                message: 'A player id is required.' 
+            })
+        }
+        
+        if (tom === jerry) {
+            return res.status(400).json({
+                success: false,
+                message: 'both id should be unique.'         
+            })
+        }
+        
+        const existing = await isFriendship()
+
+        if (existing) {
+            return res.status(400).json({
+                success: false,
+                message: `Friendship already exists, ${existing.status}`
+            })
+        }
+        
+        const friendship = await prisma.friendship.create({
+            data: {
+                status: "PENDING",
+                sender: {
+                  connect: { id: tom },
+                },
+                reciever: {
+                  connect: { id: jerry },
+                },
+            },
+        })
+        
+        return res.status(201).json({
+            success: true,
+            message: "Friend request sent",
+            body: friendship
+        })
+    } catch (err) {
+        console.error("Error creating friend request:", err);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create friend request",
+        });
     }
 })
+
+router.post('/remove', async ( req, res ) => {
+    try {
+        console.log("removing.....")
+        const { tom, jerry } = req.body
+        
+        if (!tom || !jerry) {
+            return res.status(400).json({ 
+                success: false,
+                message: 'A player id is required.' 
+            })
+        }
+        
+        if (tom === jerry) {
+            return res.status(400).json({
+                success: false,
+                message: 'both id should be unique.'         
+            })
+        }
+        
+        const existing = await isFriendship()
+        console.log(existing)
+        if (!existing) {
+            return res.status(400).json({
+                success: false,
+                message: `No friendship exists, ${existing.status}`
+            })
+        }
+
+        const friendshipId = existing.id
+        await prisma.friendship.delete({
+            where: {
+                id: friendshipId
+            }
+        })
+
+        return res.status(204).json({
+            success: true,
+            message: "Friendship deleted successfully"
+        })
+    } catch (error) {
+        console.error("Error delete friend request:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete friend or request",
+        });
+    }
+})
+
+router.post('/accept', async (req, res) => {
+    try {
+        console.log("removing.....")
+        const { tom, jerry } = req.body
+        
+        if (!tom || !jerry) {
+            return res.status(400).json({ 
+                success: false,
+                message: 'A player id is required.' 
+            })
+        }
+        
+        if (tom === jerry) {
+            return res.status(400).json({
+                success: false,
+                message: 'both id should be unique.'         
+            })
+        }
+        
+        const existing = isFriendship()
+
+        if (existing) {
+            return res.status(400).json({
+                success: false,
+                message: `Friendship exists, ${existing.status}`
+            })
+        }
+
+        const friendshipId = existing.id
+        const updated = await prisma.friendship.update({
+            where: {
+                id: friendshipId
+            },
+            data: {
+                status: "ACCEPTED"
+            }
+        })
+
+        const friendshipStatus = updated.status
+
+        return res.status(200).json({
+            success: true,
+            message: "Successfully accepted friendship",
+            body: {
+                status: friendshipStatus
+            }
+        })
+    } catch (error) {
+        console.error("Error delete friend request:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete friend or request",
+        });
+    }
+})
+
+export default router

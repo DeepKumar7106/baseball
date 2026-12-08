@@ -67,7 +67,7 @@ router.get('/search', async (req, res) => {
 
 router.get('/:playerId/stat', async (req, res) => {
     const { playerId } = req.params
-
+    console.log("stats,,,")
     if (!playerId) {
         return res.status(400).json({ error: 'A player id is required.' })
     }
@@ -96,7 +96,7 @@ router.get('/:playerId/stat', async (req, res) => {
             "totalGames": gameCount,
             "totalWins": gamesWonCount,
         }
-        console.log("fetched")
+
         return res.status(200).json({
             success: true,
             message: 'Statistics collected',
