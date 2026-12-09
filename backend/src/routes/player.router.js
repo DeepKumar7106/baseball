@@ -108,4 +108,86 @@ router.get('/:playerId/stat', async (req, res) => {
     }
 })
 
+// fetch player history
+// SELECT
+//   u.username AS playername,
+//   s."totalScore" AS score,
+//   s."ballsPlayed" AS ballsplayed,
+//   CASE
+//     WHEN g."winningPlayerID" = u.id THEN 'won'
+//     ELSE 'lost'
+//   END AS outcome,
+//   g."winningPlayerID"
+// FROM "User" u
+// JOIN "Score" s
+//   ON u.id = s."playerID"
+// JOIN "Game" g
+//   ON s."gameID" = g.id
+// WHERE u.id = 'b00d3384-13a9-4f73-9438-cf8b9eddc461';
+router.get('/history/:playerId', async (req, res) => {
+    const { playerId } = req.params
+
+    if (!playerId) {
+        return res.status(400).json({
+            success: false,
+            message: "Player id is required"
+        })
+    }
+
+    const rows = await prisma.score.findMany({
+        where: { playerID: playerId },
+        orderBy: { createdAt: "desc" },
+        select: {
+            gameID: true,
+            ballsPlayed: true,
+            totalScore: true,
+            game: {
+                select: {
+                    winningPlayerID: true,
+                    scores: {
+                        where: { playerID: { not: playerId } }, 
+                        select: {
+                        player: { select: { username: true } }, 
+                        },
+                    },
+                },
+            }
+        }
+    })
+
+    if (!rows) {
+        return res.status(200).json({
+            success: true,
+            message: "No games recorded yet",
+            body: [],
+        })
+    }
+
+    const gameHistory = rows.map((row) => {
+        const opponentName = row.game.scores[0]?.player?.username ?? null;
+      
+        let outcome = "lost";
+        if (!row.game.winningPlayerID) {
+            outcome = "draw";
+        } else if (row.game.winningPlayerID === playerId) {
+            outcome = "won";
+        }
+      
+        return {
+            gameId: row.gameID,
+            score: row.totalScore,
+            ballsplayed: row.ballsPlayed,
+            opponent: opponentName,
+            winningPlayerID: row.game.winningPlayerID,
+            outcome,
+        };
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: "Successfully fetch past games",
+        body: { gameHistory }
+    })
+})
+
 export default router

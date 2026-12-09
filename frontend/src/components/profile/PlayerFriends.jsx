@@ -18,14 +18,15 @@ export default function PlayerFriends() {
         fetchFriendsList(user.id, controller.signal)
         .then((result) => {
             const list = result.body
-            setFriendsList(list.friends)
-            setLoading(false)
+            setFriendsList(Array.isArray(list.friends) ? list.friends : [])
         })
         .catch((err) => {
             if (err.name !== "AbortError") {
                 setError(err.message)
-                setLoading(false)
             }
+        })
+        .finally(() => {
+            setLoading(false)
         })
 
         return () => controller.abort()
@@ -33,6 +34,11 @@ export default function PlayerFriends() {
 
     if (loading) return <div className="component-loading">Loading</div>
     if (error) return <div className="component-error">{error}</div>
+
+    if (!friendsList || friendsList.length === 0) {
+        return <div className="component-no-history">No friend</div>;
+    }
+
 
     return (
         <>
