@@ -69,4 +69,18 @@ async function checkFriendship(tom, jerry, signal) {
     return res.json()
 }
 
-export { addFriend, removeFriend, blockFriend, acceptFriend, checkFriendship }
+async function fetchFriendsList(playerID, signal) {
+    const res = await fetch(`http://localhost:5000/api/friend/friends/${playerID}`, {
+        method : "GET",
+        headers: { "Content-Type": "application/json" },
+        signal
+    })
+
+    if (!res.ok) {
+        throw new Error(`Error during fetching friends, ${res.status}`)
+    }
+
+    return res.json()
+}
+
+export { addFriend, removeFriend, blockFriend, acceptFriend, checkFriendship, fetchFriendsList }

@@ -9,7 +9,9 @@ const router = Router()
 // BLOCKED (optional)	One user blocked the other	Prevents future friend requests or 1v1 challenges between those two IDs.
 
 const isFriendship = async ( tom , jerry ) => {
-    return await prisma.friendship.findFirst({
+    if (!tom || !jerry) throw new Error("No arguments passed")
+
+    const friendship = await prisma.friendship.findFirst({
         where: {
             OR: [
                 { senderID: tom, receiverID: jerry },
@@ -17,6 +19,8 @@ const isFriendship = async ( tom , jerry ) => {
             ]
         }
     })
+
+    return friendship
 }
 
 router.post('/check', async (req, res) => {
@@ -26,7 +30,7 @@ router.post('/check', async (req, res) => {
         return res.status(400).json({ error: 'A player id is required.' })
     }
 
-    const friendship = await isFriendship()
+    const friendship = await isFriendship(tom, jerry)
     
     if (!friendship) {
         return res.status(200).json({
@@ -84,7 +88,7 @@ router.post('/add', async ( req, res) => {
             })
         }
         
-        const existing = await isFriendship()
+        const existing = await isFriendship(tom, jerry)
 
         if (existing) {
             return res.status(400).json({
@@ -137,9 +141,11 @@ router.post('/remove', async ( req, res ) => {
                 message: 'both id should be unique.'         
             })
         }
-        
-        const existing = await isFriendship()
+
+        const existing = await isFriendship(tom, jerry)
+
         console.log(existing)
+
         if (!existing) {
             return res.status(400).json({
                 success: false,
@@ -169,7 +175,7 @@ router.post('/remove', async ( req, res ) => {
 
 router.post('/accept', async (req, res) => {
     try {
-        console.log("removing.....")
+        console.log("accepting.....")
         const { tom, jerry } = req.body
         
         if (!tom || !jerry) {
@@ -186,9 +192,9 @@ router.post('/accept', async (req, res) => {
             })
         }
         
-        const existing = isFriendship()
-
-        if (existing) {
+        const existing = await isFriendship(tom, jerry)
+        console.log(existing)
+        if (existing.status === "ACCEPTED") {
             return res.status(400).json({
                 success: false,
                 message: `Friendship exists, ${existing.status}`
@@ -215,11 +221,76 @@ router.post('/accept', async (req, res) => {
             }
         })
     } catch (error) {
-        console.error("Error delete friend request:", error);
+        console.error("Error accept friend request:", error);
         return res.status(500).json({
             success: false,
-            message: "Failed to delete friend or request",
+            message: "Failed to accept friend or request",
         });
+    }
+})
+
+// fetch all friends
+router.get('/friends/:playerId', async (req, res) => {
+    const { playerId } = req.params
+
+    if (!playerId) return res.status(400).json({
+        success: false,
+        message: "No playerId was sent!"
+    })
+
+    try {
+        // RAW SQL QUERY
+        // SELECT username
+        // FROM "User"
+        // WHERE id IN (
+        // SELECT CASE
+        //     WHEN "senderID" = 'b00d3384-13a9-4f73-9438-cf8b9eddc461' THEN "receiverID"
+        //     ELSE "senderID"
+        // END
+        // FROM "Friendship"
+        // WHERE ("senderID" = 'b00d3384-13a9-4f73-9438-cf8b9eddc461'
+        //     OR "receiverID" = 'b00d3384-13a9-4f73-9438-cf8b9eddc461')
+        //     AND status = 'ACCEPTED'
+        // );
+
+        const list = await prisma.friendship.findMany({
+            where: {
+                status: "ACCEPTED",
+                OR: [
+                    { receiverID: playerId },
+                    { senderID: playerId }
+                ],
+            },
+            include: {
+                sender: { select: { username: true} },
+                reciever: { select: { username: true} },
+            }
+        })
+        
+        const friends = list.map((f) => f.senderID === playerId ? f.reciever.username : f.sender.username )
+
+        if (!friends) {
+            return res.status(200).json({
+                success: true,
+                message: "No active friends found",
+                body: { list: []}
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Friends found",
+            body: {
+                friends
+            }
+        })
+        
+    } catch (error) {
+        console.error(`Error during fetching friendlist: ${error}`)
+        return res.status(400).json({
+            success: false,
+            message: "Error during fetching friendlist"
+        })
     }
 })
 

@@ -10,17 +10,15 @@ const STATUS_MAP = {
 }
 
 export default function Friendship({ sender, receiver }) {
-    console.log("rendered")
     const [ buttonMessage, setButtonMessage ] = useState("add friend")
     const [ friendshipStatus, setFriendshipStatus ] = useState("")
     const [ loading, setLoading ] = useState(true)
     const [ submitting, setSubmitting ] = useState(false)
     const [ error, setError ] = useState("")
-    console.log(!error)
     useEffect(() => {
         if (!sender || !receiver || sender === receiver) {
             setLoading(false)
-            console.log("not send/reciev")
+    
             return
         }
         
@@ -53,12 +51,12 @@ export default function Friendship({ sender, receiver }) {
     }, [sender, receiver])
     
     if (!sender || !receiver || sender === receiver) {
-        console.log("not send/reciev")
+
         return null
     }
     
-    if (loading) return <div>Loading</div>
-    if (error) return <div>{error}</div>
+    if (loading) return <div className="component-loading">Loading</div>
+    if (error) return <div className="component-error">{error}</div>
     
     const applyStatus = (nextState) => {
         setFriendshipStatus(nextState)
@@ -101,7 +99,7 @@ export default function Friendship({ sender, receiver }) {
     }
 
     const handlePrimaryClick = () => {
-        console.log(friendshipStatus, " clicked")
+
         switch (friendshipStatus) {
             case "NONE":
                 { performFriendAction("ADD") }
@@ -144,7 +142,6 @@ export default function Friendship({ sender, receiver }) {
                     disabled = { submitting || friendshipStatus === "BLOCKED" }
                     className="player-profile-section__player-details__button button-2"
                     // onclick multiplayer 1 v 1, if the other player online too
-                    onClick={ () => {console.log("match")}}
                 >
                         match 
                 </button>
