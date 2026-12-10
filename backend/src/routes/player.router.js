@@ -264,7 +264,7 @@ router.get('/lastmatch/:playerId', async (req, res) => {
 
         const formatted = {
             opponentName: opponent?.player?.username ?? "Konata",
-            opponetTag: opponent?.player?.playerTag ?? null,
+            opponentTag: opponent?.player?.playerTag ?? null,
             playerScore: player.totalScore,
             playerBalls: player.ballsPlayed,
             opponentScore: opponent?.totalScore ?? null,

@@ -7,6 +7,7 @@ import StatusBadge from "../ui/StatusBadge"
 
 export default function PlayerSummary({ user }) {
     const [playerStat, setPlayerStat] = useState(null)
+    const [lastMatch, setLastMatch] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
 
@@ -48,7 +49,8 @@ export default function PlayerSummary({ user }) {
             }
 
             if (lastMatch.status === "fulfilled") {
-                console.log(lastMatch.value)
+                setLastMatch(lastMatch?.value ?? null)
+
             } else if (lastMatch.reason?.name !== "AbortError") {
                 console.error("Failed to load last match:", lastMatch.reason);
             }
@@ -76,9 +78,12 @@ export default function PlayerSummary({ user }) {
         return <ErrorState title="Stats unavailable" message={error} className="player-summary__error" />
     }
 
+    
+    const { opponentName, opponentTag, playerScore, playerBalls, opponentScore, opponentBalls, isWon } = lastMatch
+
     return (
         <div className="player-summary">
-            <article className="player-summary__last-match">
+            {lastMatch && <article className="player-summary__last-match">
                 <header className="player-summary__header">
                     <h2>last match</h2>
                     <StatusBadge variant="info">summary</StatusBadge>
@@ -87,18 +92,18 @@ export default function PlayerSummary({ user }) {
                 <div className="player-summary__opponent">
                     <Avatar name="Opponent" size="lg" tone="muted" />
                     <div className="player-summary__opponent-info">
-                        <h3>[OPPONENT-NAME]</h3>
-                        <p>[opponent-tag]</p>
+                        <h3>{opponentName}</h3>
+                        <p>{`#${opponentTag}`}</p>
                     </div>
                 </div>
 
                 <div className="player-summary__game">
                     <h3>game summary</h3>
-                    <p><span>50</span> runs in <span>50</span> balls</p>
-                    <p>player won/lost the game</p>
-                    <p>opponent scored <span>50</span> runs in <span>50</span> balls</p>
+                    <p><span>{playerScore}</span> runs in <span>{playerBalls}</span> balls</p>
+                    <p>player {isWon ? "Won": "Lost"} the game</p>
+                    <p>opponent scored <span>{opponentScore}</span> runs in <span>{opponentBalls}</span> balls</p>
                 </div>
-            </article>
+            </article>}
 
             <div className="player-summary__stats">
                 <div
