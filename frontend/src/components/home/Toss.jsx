@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { lazy, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { createGame } from "../../scripts/game.api"
 
@@ -10,10 +10,10 @@ export default function Toss({gameDetails, setGameDetails, isToss}) {
     const [tossDisplayText, setTossDisplayText] = useState("Choose a color for the toss\n") // stores text
     const [isRedirect, setIsRedirect] = useState(false) // defines the state of play button
     const [loading, setLoading] = useState(false) // loading screen
+    const [inning, setInning] = useState("batting") // inning mode
     const navigate = useNavigate()
     
     const handleClick = (choice) => {
-        console.log(choice)
         // maping for the colors
         const colorMaps = {
             0 : "blue",
@@ -28,7 +28,12 @@ export default function Toss({gameDetails, setGameDetails, isToss}) {
 
             let outcomeText = ""
             if (choice !== colorMaps[randomValue]) {
-                outcomeText = `You lost the toss!\n$Opponent choose to ${computerSelect()}\n`
+                const computerChoice = computerSelect()
+                outcomeText = `You lost the toss!\n$Opponent choose to ${computerChoice}\n`
+
+                const choosenInning = colorMaps[computerChoice] === "bat" ? "batting" : "balling"
+                setInning(choosenInning)
+
                 setTossDisplayText(prevText => prevText + outcomeText)
                 setIsRedirect(true)
                 return
@@ -39,34 +44,50 @@ export default function Toss({gameDetails, setGameDetails, isToss}) {
             return
         } else if (tossMode === "innings") {
             setTossDisplayText(prevText => prevText + `$You chose to ${colorMaps[choice]}`)
+            const choosenInning = colorMaps[choice] === "bat" ? "batting" : "balling"
+            setInning(choosenInning)
             setIsRedirect(true)
         }
         
     }
 
+    if (loading) return <div className="component-loading">Loading</div>
+
     const navigatePlay = async (details = gameDetails) => {
         if (!isRedirect) {
-            return
+          return;
         }
-
-        setLoading(true) 
-
+      
+        const sourceDetails =
+          details && typeof details === "object" && !("nativeEvent" in details)
+            ? details
+            : gameDetails
+      
+        const baseDetails = sourceDetails?.gameDetails ?? sourceDetails ?? {}
+      
+        setLoading(true)
+      
         try {
-            const data = await createGame()
-
-            navigate(`/game`, {
-                state: {
-                    ...details,
-                    gameID: data.gameID,
-                    cpuPlayerID: data.cpuPlayerID,
-                }
-            })
+          const data = await createGame()
+      
+          const updateDetails = {
+            ...baseDetails,
+            inningMode: inning,
+          }
+      
+          navigate("/game", {
+            state: {
+              gameDetails: updateDetails,
+              gameID: data.gameID,
+              cpuPlayerID: data.cpuPlayerID,
+            },
+          })
         } catch (error) {
-            console.error("Failed to start game:", error)
+          console.error("Failed to start game:", error)
         } finally {
-            setLoading(false)
+          setLoading(false)
         }
-    }
+    };
 
     return (
         <>

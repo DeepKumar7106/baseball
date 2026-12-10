@@ -2,7 +2,8 @@ import { Navigate } from "react-router-dom"
 import { useAuth } from "../context/useAuth";
 import PlayerInformation from "../components/profile/PlayerInformation";
 import PlayerProfile from "../components/profile/PlayerProfile";
-import { use, useEffect, useState } from "react";
+import SkeletonLoader from "../components/ui/SkeletonLoader";
+import { useEffect, useState } from "react";
 
 export default function Profile({ mode = "self", user = null}) {
     const { user: authUser, isAuthenticated, loading } = useAuth()
@@ -21,7 +22,14 @@ export default function Profile({ mode = "self", user = null}) {
     }, [isOwnProfile, user, authUser, mode])
 
     if (loading) {
-        return <div>Loading....</div>
+        return (
+            <main className="player-page-main">
+                <div className="player-page-info-container player-page-info-container--loading">
+                    <SkeletonLoader variant="profile" />
+                    <SkeletonLoader variant="card" count={3} />
+                </div>
+            </main>
+        )
     }
 
     if (isOwnProfile && !isAuthenticated) {
@@ -36,14 +44,18 @@ export default function Profile({ mode = "self", user = null}) {
         <>
             <main className="player-page-main">
                 <div className="player-page-info-container">
-                    {/* <img src="/imgs/profilebg.jpg" alt="" /> */}
-                    {player? (
-                        <div>
-                            <PlayerProfile mode = {mode} user = {player} />
-                            <PlayerInformation  user = {player} />
+                    {player ? (
+                        <div className="player-page-content">
+                            <PlayerProfile mode={mode} user={player} />
+                            <PlayerInformation user={player} />
                         </div>)
-                        : (<div>Loading player details......</div>) 
-                    }   
+                        : (
+                            <div className="player-page-content">
+                                <SkeletonLoader variant="profile" />
+                                <SkeletonLoader variant="card" count={3} />
+                            </div>
+                        )
+                    }
                 </div>
             </main>
         </>

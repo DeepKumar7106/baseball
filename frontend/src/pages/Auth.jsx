@@ -109,7 +109,7 @@ export default function Auth() {
                 {message && <p
                     onClick={() => {setMessage("")}}
                     className="form-main__message"
-                >{typeof message === "object" ? message.message : message}<span></span></p>}
+                >{typeof message === "object" ? message.message : message}<span aria-hidden="true"></span></p>}
                 <form 
                     onSubmit={isLogin ? handleLogin : handleRegister}
                     method="post" 
@@ -137,49 +137,49 @@ export default function Auth() {
                     <input 
                         type="text" 
                         id="registerInputTextUsername" 
-                        name="username" 
+                        name="username" aria-label="Username" 
                         required 
                         placeholder="Username" 
                         maxLength={32}
                         onChange={(e) => {checkText(e.target.value)}}
                     />
-                    {(!isLogin && result?.containsProfanity) && <span className="form-client-errors">Use appropirate usernames</span>}
+                    {(!isLogin && result?.containsProfanity) && <span className="form-client-errors">Use an appropriate username</span>}
                     <input 
                         type="password" 
                         id="registerInputTextPassword"  
-                        name="password" 
+                        name="password" aria-label="Password" 
                         required 
-                        placeholder="Passowrd" 
+                        placeholder="Password" 
                         minLength={8} 
                         maxLength={32}
                     />
                     
                     {/* rendered for login */}
-                    {isLogin && <p className="auth-form__redirect">Forget paasword? <a href="">Click here</a></p>}
+                    {isLogin && <p className="auth-form__redirect">Forgot password? <a href="">Click here</a></p>}
                     
                     {!isLogin && <input 
                         type="password" 
                         id="registerInputTextConfirmPassword"  
-                        name="confirmPassword" 
+                        name="confirmPassword" aria-label="Confirm password" 
                         required 
-                        placeholder="Confirm Passowrd" 
+                        placeholder="Confirm Password" 
                         minLength={8} 
                         maxLength={32}
                     />}
-                    {(!isLogin && passwordMismatch) && <span className="form-client-errors">Passowrd Mismatch</span>}
+                    {(!isLogin && passwordMismatch) && <span className="form-client-errors">Passwords do not match</span>}
                     
                     {!isLogin && <input 
                         type="email" 
                         id="registerInputTextEmail" 
-                        name="email" 
+                        name="email" aria-label="Email" 
                         required 
                         placeholder="E-mail"
                     />}
                     
                     {/* rendered for register only */}
                     {!isLogin && <div id="registerCheckboxWrapper">
-                        <label htmlFor="registerInputTextTC">Terms and Conditons apply</label>
-                        <input type="checkbox" name="terms" required/>
+                        <label htmlFor="registerInputTextTC">Terms and Conditions apply</label>
+                        <input type="checkbox" id="registerInputTextTC" name="terms" required/>
                     </div>}
 
                     {/* submit button value depends on the isLogin state*/}

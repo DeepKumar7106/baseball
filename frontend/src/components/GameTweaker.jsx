@@ -69,11 +69,11 @@ export default function GameTweaker({ gameDetails, setGameDetails }) {
 
 
                     {/* Ball count selector component */}
-                    <BallCountSelector handlePlay={handlePlay} gameDetails={gameDetails} setGameDetails={setGameDetails}></BallCountSelector>
+                    {isMode && <BallCountSelector handlePlay={handlePlay} gameDetails={gameDetails} setGameDetails={setGameDetails}></BallCountSelector>}
                     
-                    <Toss 
+                    {(isMode && isToss) && <Toss 
                         gameDetails = {gameDetails} setGameDetails = {setGameDetails} isToss = {isToss}
-                    ></Toss>
+                    ></Toss>}
         </>
     )
 }

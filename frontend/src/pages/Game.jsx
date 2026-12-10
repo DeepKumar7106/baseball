@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import Player from "../components/Player"
 import { checkStrike } from "../scripts/game.utils"
@@ -13,9 +13,17 @@ export default function Game() {
     const location = useLocation()
     const navigate = useNavigate()
 
-    const gameDetails = location.state
+    const gameParameters = location.state
+    const gameDetails = gameParameters?.gameDetails
+
     const maxBalls = Number(gameDetails?.ballCount) || 15
-    const cpuPlayerID = gameDetails?.cpuPlayerID || CPU_PLAYER_ID
+    const cpuPlayerID = gameParameters?.cpuPlayerID || CPU_PLAYER_ID
+    const isOnline = Boolean(
+        gameDetails?.isOnline ??
+        (gameDetails?.gameMode && gameDetails.gameMode !== "singlePlayer")
+    )
+
+    console.log(gameDetails.inningMode)
     const winnerRecorded = useRef(false)
     const totalBallsPlayed = useRef(0)
 
@@ -39,15 +47,32 @@ export default function Game() {
     const [ctaButton, setCtaButton] = useState("Continue")
     const [submitting, setSubmitting] = useState(false)
 
+    useEffect(() => {
+        if (!user?.id || !gameDetails) return
+
+        const nextMaxBalls = Number(gameDetails.ballCount) || 15
+
+        setBallCount(nextMaxBalls)
+        setMode(gameDetails.inningMode || "batting")
+        setPlayer((prev) => ({
+            ...prev,
+            name: gameDetails.playerName || user?.username || prev.name,
+        }))
+        setOpponent((prev) => ({
+            ...prev,
+            name: gameDetails.opponent || prev.name,
+        }))
+    }, [user?.id, gameDetails])
+
     const recordWinner = (winnerName) => {
-        if (winnerRecorded.current || gameDetails?.isOnline) {
+        if (winnerRecorded.current || isOnline) {
             return
         }
         winnerRecorded.current = true
 
         const winningPlayerID = winnerName === player.name ? user.id : cpuPlayerID
 
-        patchWinner({ winningPlayerID, gameID: gameDetails.gameID })
+        patchWinner({ winningPlayerID, gameID: gameParameters.gameID })
             .catch((error) => console.error("Failed to record winner:", error))
     }
 
@@ -71,7 +96,7 @@ export default function Game() {
 
         const nextBatter = mode === "batting" ? opponent : player
         setInningEndString(
-            `You have to ${nextBatter.name === player.name ? 'chase' : 'defend'} ${currentBatterScore} in ${maxBalls}`
+            `You have to ${nextBatter.name === player.name ? "chase" : "defend"} ${currentBatterScore} in ${maxBalls}`
         )
         setCtaButton("Continue")
     }
@@ -105,10 +130,10 @@ export default function Game() {
             }
         }
 
-        const targetReached = inningCount === 1 && (
-            (mode === "batting" && userScore >= target) ||
-            (mode === "balling" && opponentScore >= target)
-        )
+        const targetReached =
+            inningCount === 1 &&
+            ((mode === "batting" && userScore >= target) ||
+                (mode === "balling" && opponentScore >= target))
 
         if (targetReached) {
             finishGame(mode === "batting" ? player.name : opponent.name)
@@ -125,7 +150,7 @@ export default function Game() {
             return
         }
 
-        if (!gameDetails.isOnline) {
+        if (!isOnline) {
             processTurn(num, resolveCpuMove())
         }
     }
@@ -133,7 +158,7 @@ export default function Game() {
     const submitScores = async () => {
         const scoreDetails = {
             playerID: user.id,
-            gameID: gameDetails.gameID,
+            gameID: gameParameters.gameID,
             inningNumber: 2,
             ballsPlayed: totalBallsPlayed.current,
             totalScore: player.score,
@@ -141,14 +166,16 @@ export default function Game() {
 
         const requests = [postScore(scoreDetails)]
 
-        if (!gameDetails.isOnline) {
-            requests.push(postScore({
-                playerID: cpuPlayerID,
-                gameID: gameDetails.gameID,
-                inningNumber: 2,
-                ballsPlayed: totalBallsPlayed.current,
-                totalScore: opponent.score,
-            }))
+        if (!isOnline) {
+            requests.push(
+                postScore({
+                    playerID: cpuPlayerID,
+                    gameID: gameParameters.gameID,
+                    inningNumber: 2,
+                    ballsPlayed: totalBallsPlayed.current,
+                    totalScore: opponent.score,
+                })
+            )
         }
 
         const results = await Promise.allSettled(requests)
@@ -164,7 +191,7 @@ export default function Game() {
                 await submitScores()
             } finally {
                 setSubmitting(false)
-                navigate('/')
+                navigate("/")
             }
             return
         }
@@ -183,53 +210,83 @@ export default function Game() {
         return <Navigate to="/auth" replace />
     }
 
-    if (!gameDetails?.gameID) {
+    if (!gameParameters?.gameID || !gameDetails) {
         return <Navigate to="/" replace />
     }
 
     return (
-        <>
-            <main className="game-main">
-                <Player player={player} />
+        <main className="game-main">
+            <div className="game-arena">
+                <Player player={player} side="player" label="you" />
 
-                <section className="game-section game-section__input">
-                    <h1 className="game-section__input__heading">{mode}</h1>
-                    <div className="game-section__input__strike_wrapper">
-                        <div className={`game-section__input__strike_bulb ${strikeCount > 0 ? 'strike' : ''}`} />
-                        <div className={`game-section__input__strike_bulb ${strikeCount > 1 ? 'strike' : ''}`} />
-                        <div className={`game-section__input__strike_bulb ${strikeCount > 2 ? 'strike' : ''}`} />
-                    </div>
-                    <div className="game-section__input__wrapper">
-                        <div className="game-section__input__details">
-                            <div className="game-section__input__details__display user">{playerInput}</div>
-                            <div className="game-section__input__details__display center">
-                                <p>
-                                    {gameplayMode ? `Balls Remaining: ${ballCount}` : inningEndString}
-                                </p>
-                                {!gameplayMode && (
-                                    <button onClick={handleContinue} disabled={submitting}>
-                                        {submitting ? "saving..." : ctaButton}
-                                    </button>
-                                )}
-                            </div>
-                            <div className="game-section__input__details__display player">{oppnInput}</div>
-                        </div>
-                        <div className={`game-section__input__button_wrapper ${gameplayMode ? '' : 'disable_user_input'}`}>
-                            {[1, 2, 3, 4, 5, 6].map((num) => (
-                                <button
-                                    key={num}
-                                    className={`game-section__input__button`}
-                                    onClick={() => handlePlayerClick(num)}
-                                >
-                                    {num}
-                                </button>
+                <section className="game-board">
+                    <header className="game-board__top">
+                        <h1 className={`game-board__mode game-board__mode--${mode}`}>{mode}</h1>
+                        <div
+                            className="game-board__strikes"
+                            role="img"
+                            aria-label={`${strikeCount} of 3 strikes`}
+                        >
+                            {[0, 1, 2].map((index) => (
+                                <span
+                                    key={index}
+                                    className={`game-board__strike ${strikeCount > index ? "is-active" : ""}`}
+                                />
                             ))}
                         </div>
+                    </header>
+
+                    <div className="game-board__rolls">
+                        <div className="roll-card roll-card--player">
+                            <span className="roll-card__label">you</span>
+                            <span className="roll-card__value">{playerInput}</span>
+                        </div>
+
+                        <div className="game-board__center" aria-live="polite">
+                            {gameplayMode ? (
+                                <>
+                                    <span className="game-board__center-label">balls remaining</span>
+                                    <strong className="game-board__center-value">{ballCount}</strong>
+                                    <span className="game-board__center-hint">tap a number to swing</span>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="game-board__end">{inningEndString}</p>
+                                    <button
+                                        type="button"
+                                        className="game-board__cta"
+                                        onClick={handleContinue}
+                                        disabled={submitting}
+                                    >
+                                        {submitting ? "saving..." : ctaButton}
+                                    </button>
+                                </>
+                            )}
+                        </div>
+
+                        <div className="roll-card roll-card--opponent">
+                            <span className="roll-card__label">opponent</span>
+                            <span className="roll-card__value">{oppnInput}</span>
+                        </div>
+                    </div>
+
+                    <div className={`game-board__pad ${gameplayMode ? "" : "is-disabled"}`}>
+                        {[1, 2, 3, 4, 5, 6].map((num) => (
+                            <button
+                                key={num}
+                                type="button"
+                                className="game-board__pad-btn"
+                                onClick={() => handlePlayerClick(num)}
+                                aria-label={`Play ${num}`}
+                            >
+                                {num}
+                            </button>
+                        ))}
                     </div>
                 </section>
 
-                <Player player={opponent} />
-            </main>
-        </>
+                <Player player={opponent} side="opponent" label="opponent" />
+            </div>
+        </main>
     )
 }

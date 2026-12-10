@@ -45,9 +45,59 @@ $font-size-xxlarge: clamp(3rem, #{"2rem + 4.5vw"}, 5rem);
 // $font-size-xlarge:  fluid-clamp(3.25rem, 4rem);     
 // $font-size-xxlarge: fluid-clamp(4.5rem, 6rem);
 
+// Semantic status colors (extracted from home page cues)
+$color-success: $color-primary;
+$color-danger: #ff3b30;
+$color-warning: #fbd709;
+$color-info: $color-accent;
+$color-draw: #9aa4b2;
+
+// Surfaces baked from the home page palette
+$color-surface: color.adjust($color-accent, $saturation: -55%, $lightness: -60%);
+$color-surface-raised: color.adjust($color-accent, $saturation: -50%, $lightness: -52%);
+$color-surface-sunken: color.adjust($color-accent, $saturation: -60%, $lightness: -68%);
+$color-border: color.adjust($color-accent, $saturation: -45%, $lightness: -38%);
+$color-border-soft: color.adjust($color-accent, $saturation: -50%, $lightness: -42%, $alpha: -0.35);
+
+// Spacing scale
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+$space-8: 4rem;
+
+// Radii
+$radius-sm: 0.5rem;
+$radius-md: 1rem;
+$radius-lg: 1.5rem;
+$radius-xl: 2rem;
+$radius-pill: 100vh;
+
+// Elevation
+$shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+$shadow-card-hover: 0 18px 40px -14px rgba(0, 0, 0, 0.75);
+$shadow-glow: 0 0 24px -4px color.adjust($color-primary, $alpha: -0.45);
+$shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+// Motion
+$ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+$dur-fast: 150ms;
+$dur-med: 250ms;
+$dur-slow: 320ms;
+
+// Breakpoints (design-system scale)
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
 // Breakpoints 
 $breakpoints: (
-  'small': 576px,
+  'small': 480px,
   'medium': 768px,
-  'large': 992px,
+  'large': 1024px,
+  'xlarge': 1280px,
 );

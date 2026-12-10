@@ -5,8 +5,14 @@ body {
     @include flex-center(row);
     // background: radial-gradient($color-light, $color-shadow-light, $color-shadow-dark);
     font-family: $font-main;
-    width: 100vw;
+    width: 100%;
+    min-height: 100dvh;
     user-select: none;
+}
+
+#root {
+    width: 100%;
+    min-height: 100dvh;
 }
 
 button {

@@ -174,11 +174,11 @@ router.get('/history/:playerId', async (req, res) => {
         }
       
         return {
-            gameId: row.gameID,
+            gameId: row.gameID, // future use
             score: row.totalScore,
             ballsplayed: row.ballsPlayed,
             opponent: opponentName,
-            winningPlayerID: row.game.winningPlayerID,
+            winningPlayerID: row.game.winningPlayerID, // future use
             outcome,
         };
     });

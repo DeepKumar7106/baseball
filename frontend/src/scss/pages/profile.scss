@@ -2,304 +2,447 @@
 @use '../utils/variables' as *;
 @use 'sass:color';
 
-
-$image-height: 15vh;
-
+// ---------------------------------------------------------------
+// Page shell
+// ---------------------------------------------------------------
 .player-page-main {
-    width: 100vw;
-    height: 100vh;
-    background-color: color.adjust($color-accent, $saturation: -60%, $lightness: -60%); // add gradient
-    background-image: 
-        radial-gradient(
-            at center, 
-            color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
-            color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
-            transparent 3.5px);
+    min-height: 100vh;
+    width: 100%;
+    padding: clamp($space-3, 4vw, $space-7) $space-3;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: $color-surface-sunken;
+    background-image: radial-gradient(
+        at center,
+        color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
+        transparent 3.5px
+    );
     background-size: 5vh 5vh;
-
-    align-content: center;
 }
 
 .player-page-info-container {
-    height: 80vh;
-    width: 80vw;
-    margin: auto;
-    background-color: color.adjust($color-accent, $saturation: -40%, $lightness: -55%); // add gradient
-    border: 2px solid color.adjust($color-accent, $saturation: -50%, $lightness: -45%);
-    border-radius: 2rem;
-    // opacity: 50%;
-    align-content: baseline;
-    justify-items: center;
+    width: min(100%, 72rem);
+    margin-inline: auto;
+    padding: clamp($space-4, 2.5vw, $space-6);
+    border: 1px solid $color-border;
+    border-radius: $radius-xl;
+    background: linear-gradient(
+        165deg,
+        color.adjust($color-accent, $saturation: -40%, $lightness: -48%, $alpha: 0.92),
+        color.adjust($color-surface, $alpha: 0.92)
+    );
+    box-shadow: $shadow-card, $shadow-inset;
     position: relative;
+    overflow: hidden;
 
-    & img {
-        height: 100%;
-        width: 100%;
-        border-radius: inherit;
-        object-fit: cover;
-        object-position: top;
-        opacity: 0.2;
+    &::before {
+        content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        filter: blur(5px)
+        inset: -20% -10% auto;
+        height: 45%;
+        background: radial-gradient(
+            circle at 20% 0%,
+            color.adjust($color-primary, $alpha: -0.86),
+            transparent 60%
+        );
+        pointer-events: none;
+    }
+
+    &--loading {
+        display: flex;
+        flex-direction: column;
+        gap: $space-5;
     }
 }
 
-.player-information-section,
+.player-page-content {
+    display: flex;
+    flex-direction: column;
+    gap: clamp($space-4, 2vw, $space-5);
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+// ---------------------------------------------------------------
+// Profile header
+// ---------------------------------------------------------------
 .player-profile-section {
     @include flex-center(column);
-    padding: 1vh;
-    width: 50vw;
-}   
-.player-profile-section {
-    gap: 1rem;
+    align-items: stretch;
+    gap: $space-4;
+    width: 100%;
+
     &__nav {
-        width: 100%;
-        flex-direction: row;
-        // justify-content: space-between;
-        justify-content: start;
-        margin: 2vh;
-    
-        & button {
-            background-color: transparent;
-            border: none;
-            border-radius: 100vh;
-            padding: 0.5vh 4vh;
-            font-size: 3vh;
-            color: $color-light;
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    &__back {
+        @include flex-center(row);
+        gap: $space-2;
+        appearance: none;
+        border: 1px solid $color-border-soft;
+        border-radius: $radius-pill;
+        background: color.adjust($color-accent, $alpha: -0.9);
+        color: $color-light;
+        font-family: $font-main;
+        font-size: 0.85rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        padding: $space-2 $space-4;
+        cursor: pointer;
+        transition: background $dur-fast $ease-soft, border-color $dur-fast $ease-soft;
+
+        &:hover {
+            background: color.adjust($color-accent, $alpha: -0.8);
+            border-color: color.adjust($color-accent, $alpha: -0.4);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
         }
     }
-    
+
     &__profile {
-        @include flex-center(row);
-        justify-content: space-evenly;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-5;
         width: 100%;
-        padding: 1vh;
-        // margin: 5vh;
-        gap: 2vh;
-        
+        padding: clamp($space-4, 2vw, $space-5);
+        border-radius: $radius-lg;
+        background: color.adjust($color-dark, $alpha: -0.35);
+        border: 1px solid $color-border-soft;
+        box-shadow: $shadow-inset;
     }
-    
-    &__profile-img-box {
-        height: $image-height;
-        aspect-ratio: 1 / 1;
-        border-radius: calc($image-height * 0.4);
-        background: color.adjust($color-accent, $lightness: -20%);
+
+    &__identity {
+        display: flex;
+        align-items: center;
+        gap: clamp($space-3, 2vw, $space-5);
+        min-width: 0;
     }
-    
+
+    &__avatar {
+        box-shadow: 0 0 0 1px color.adjust($color-accent, $alpha: -0.4), $shadow-card;
+    }
+
     &__player-details {
-        width: 40%;
+        display: flex;
+        flex-direction: column;
+        gap: $space-1;
+        min-width: 0;
+
+        h2 {
+            @include text-truncate;
+            font-family: $font-main;
+            font-size: clamp(1.75rem, 5vw, 2.75rem);
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: $color-light;
+            line-height: 1.05;
+        }
+    }
+
+    &__tag {
+        justify-self: flex-start;
+        align-self: flex-start;
+        font-family: 'Silkscreen', $font-main;
+        font-size: 0.82rem;
+        letter-spacing: 0.06em;
+        color: color.adjust($color-accent, $lightness: 28%);
+        padding: 0.15rem 0.6rem;
+        border-radius: $radius-pill;
+        background: color.adjust($color-accent, $alpha: -0.86);
+        border: 1px solid color.adjust($color-accent, $alpha: -0.55);
+    }
+
+    &__actions {
+        margin-top: $space-2;
+    }
+
+    &__player-share {
         @include flex-center(column);
-        // justify-content: space-around;
-        align-items: start;
-        height: $image-height;
-        
-        &__text {
-            & h2,
-            & h3 {
-                font-size: 4vh;
-                font-weight: 100;
-                font-style: normal;
-                color: $color-light;
-                
-            }
-            & h3 {
-                color: $color-shadow-light;
-                font-size: 2vh;
-            }
-        }
-        
-        &__button-wrapper {
-            @include flex-center(row);
-            gap: 2vh;
-            justify-self: end;
-            margin-block-start: 2vh;
-        }
+        align-items: flex-end;
+        gap: $space-3;
+        flex-shrink: 0;
     }
-    
-    &__player-share{
-        width: 40%;
-        height: 100%;
-        justify-items: center;
-        align-content: center;
-        
-        & button {
-            font-size: 2vh;
-            color: $color-shadow-dark;
-            font-weight: 100;
-            border: 1px solid $color-shadow-light;
-            border-radius: 1vh;
-            padding: 1vh;
-            width: 100%;
-            margin-block: 1vw;
-            background: transparent;
-            color: $color-light;
-        }
-        
-        & div {
-            @include flex-center(row);
-            width: 100%;
-            justify-content: space-evenly;
-            padding: 1vh;
-            height: 10vh;
-            & div {
-                height: 8vh;
-                width: 20%;
-                aspect-ratio: 1 / 1;
-                background: rgb(219, 243, 0);
-                
-            }
-        }
-    }
-}
 
-// friendship components
-
-.player-profile-section__player-details__button {
-    width: 10vh;
-    padding-block: 1vh;
-    padding-inline: auto;
-    background: $color-accent;
-    border: none;
-    border-radius: 1vh;
-    color: $color-light;
-    font-size: 2vh;
-}
-
-.player-profile-section__player-details__button-wrapper > .button-1 {
-    background-color: $color-primary;
-    color: $color-dark;
-}
-
-// player information components
-
-.player-information-section {
-    height: 60%;
-    &__nav {
-        width: 100%;
-        gap: 1rem;
-        font-size: 3vh;
-        color: $color-accent;
+    &__share-btn {
         @include flex-center(row);
-        justify-content: start;
-        border-bottom: 2px solid $color-accent;
-    }
+        gap: $space-2;
+        appearance: none;
+        border: 1px solid color.adjust($color-light, $alpha: -0.7);
+        border-radius: $radius-pill;
+        background: transparent;
+        color: $color-light;
+        font-family: $font-main;
+        font-size: 0.85rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding: $space-2 $space-4;
+        cursor: pointer;
+        transition: border-color $dur-fast $ease-soft, background $dur-fast $ease-soft,
+            color $dur-fast $ease-soft;
 
-    &__container {
-        height: 40vh;
-        width: 100%;
-        padding-block: 2vh;
-        @include flex-center(row);
-        gap: 1vh;
-        
-        & > div {
-            height: 100%;
-            width: 50%;
-            border-radius: 2vh;
-            background: color.adjust($color-accent, $saturation: -60%, $lightness: -50%, $alpha: 0.3);
-        }
-    }
-    
-    &__container-last-match {
-        padding: 2vh;
-        & h2 {
-            font-size: 3vh;
-            color: $color-light;
-            font-weight: 100;
-        }
-        & h3 {
-            font-size: 4vh;
-            color: $color-light;
-            font-weight: 100;
-        }
-        & p {
-            font-size: 1.75vh;
-            color: $color-light;
-            font-weight: 100;
-
-            & span {
-                color: $color-primary;
-                font-size: 3vh;
-            }
-        }
-        
-        & .opponent-player {
-            @include flex-center(row);
-            height: max-content;
-            margin-block: 1vh 2vh;
-            gap: 2vh;
-            width: 100%;
-            justify-content: start;
-            padding: 1vh;
-            
-            & .profile-img {
-                height: 10vh;
-                width: 10vh;
-                background-color: $color-primary;
-                border-radius: 4vh;
-                border: none;
-                
-                & img {
-                    height: 100%;
-                    aspect-ratio: 1 / 1;
-                    object-fit: cover;
-                    border-radius: inherit;
-                }
-            }
-        }
-    }
-    
-    &__container-stats {
-        padding: 1vh;
-        & > div {
-            width: 100%;   
-            border-radius: 1vh;
-            background: color.adjust($color-accent, $saturation: -50%, $lightness: -45%, $alpha: 1);
-            // color: $color-primary;
-        }
-    }
-
-    &__container-stats-circles {
-        padding: 1vh;
-        @include flex-center(row);
-        justify-content: space-evenly;
-        text-align: center;
-
-        & > div {
+        &:hover {
+            border-color: $color-primary;
             color: $color-primary;
-            font-weight: 100;
-            font-family: Silkscreen;
-            .circle {
-                height: 10vh;
-                width:  10vh;
-                border-radius: 100vh;
-                background: transparent;
-                position: relative;
-                align-content: center;
-                margin: 1vh;
-                isolation: isolate;
+            background: color.adjust($color-primary, $alpha: -0.9);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    &__socials {
+        display: flex;
+        gap: $space-2;
+    }
+
+    &__social {
+        @include flex-center(row);
+        width: 2.35rem;
+        height: 2.35rem;
+        border-radius: 50%;
+        font-size: 0.95rem;
+        color: $color-dark;
+        background: $color-light;
+        transition: transform $dur-fast $ease-soft, background $dur-fast $ease-soft;
+
+        &--twitch {
+            background: color.adjust(#9146ff, $lightness: 8%);
+            color: #fff;
+        }
+
+        &--discord {
+            background: color.adjust(#5865f2, $lightness: 8%);
+            color: #fff;
+        }
+
+        &--insta {
+            background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+            color: #fff;
+        }
+
+        &--yt {
+            background: #ff0033;
+            color: #fff;
+        }
+
+        &:hover {
+            transform: translateY(-2px) scale(1.04);
+        }
+    }
+}
+
+// ---------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------
+.player-information-section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    width: 100%;
+
+    &__nav {
+        display: flex;
+        gap: $space-2;
+        padding-bottom: $space-3;
+        border-bottom: 1px solid $color-border-soft;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__nav__item {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: $radius-pill;
+        background: transparent;
+        color: color.adjust($color-light, $lightness: -20%);
+        font-family: $font-main;
+        font-size: clamp(0.9rem, 2vw, 1.1rem);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        padding: $space-2 $space-5;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color $dur-fast $ease-soft, background $dur-fast $ease-soft,
+            border-color $dur-fast $ease-soft;
+
+        &:hover {
+            color: $color-light;
+            background: color.adjust($color-light, $alpha: -0.92);
+        }
+
+        &[aria-selected='true'] {
+            color: $color-dark;
+            background: $color-primary;
+            border-color: $color-primary;
+            box-shadow: $shadow-glow;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    &__panel {
+        width: 100%;
+        animation: ui-fade-up $dur-med $ease-soft both;
+    }
+}
+
+// ---------------------------------------------------------------
+// Statistics summary
+// ---------------------------------------------------------------
+.player-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp($space-3, 2vw, $space-5);
+    width: 100%;
+
+    &--loading {
+        display: block;
+    }
+
+    &__error {
+        @include card-surface;
+    }
+
+    &__last-match {
+        @include card-surface(clamp($space-4, 2vw, $space-5));
+        display: flex;
+        flex-direction: column;
+        gap: $space-3;
+        min-width: 0;
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-3;
+
+        h2 {
+            font-family: $font-main;
+            font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+            font-weight: 400;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: $color-light;
+        }
+    }
+
+    &__opponent {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        padding: $space-3;
+        border-radius: $radius-md;
+        background: color.adjust($color-dark, $alpha: -0.35);
+        border: 1px solid $color-border-soft;
+    }
+
+    &__opponent-info {
+        min-width: 0;
+
+        h3 {
+            @include text-truncate;
+            font-family: $font-main;
+            font-size: $font-size-base;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: $color-light;
+        }
+
+        p {
+            font-family: 'Silkscreen', $font-main;
+            font-size: 0.78rem;
+            color: color.adjust($color-light, $lightness: -25%);
+        }
+    }
+
+    &__game {
+        display: flex;
+        flex-direction: column;
+        gap: $space-1;
+
+        h3 {
+            font-family: $font-main;
+            font-size: $font-size-small;
+            font-weight: 400;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: color.adjust($color-light, $lightness: -15%);
+            margin-bottom: $space-1;
+        }
+
+        p {
+            font-size: $font-size-small;
+            line-height: 1.45;
+            color: color.adjust($color-light, $lightness: -22%);
+
+            span {
+                font-family: 'Silkscreen', $font-main;
+                color: $color-primary;
+                font-size: 0.95em;
+            }
+        }
+    }
+
+    &__stats {
+        @include card-surface(clamp($space-4, 2vw, $space-5));
+        display: flex;
+        flex-direction: column;
+        gap: $space-4;
+        min-width: 0;
+    }
+
+    &__stats-circles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: $space-3;
+        text-align: center;
+        justify-items: center;
+
+        .circle {
+            position: relative;
+            isolation: isolate;
+            width: clamp(4.25rem, 9vw, 5.75rem);
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: color.adjust($color-dark, $alpha: -0.2);
+            margin-bottom: $space-2;
+
+            p {
+                font-family: 'Silkscreen', $font-main;
+                font-size: clamp(0.95rem, 2vw, 1.25rem);
+                color: $color-primary;
             }
 
-            .circle::after {
-                $ring-width: 0.5vh;
-
-                $remaining-gradient-angle: calc(100% - var(--stop));
+            &::after {
+                $ring-width: 0.35rem;
                 content: '';
                 position: absolute;
                 inset: -$ring-width;
                 border-radius: inherit;
                 background-image: conic-gradient(
-                    from 0deg at 50% 50%, 
-                        #00FFFFFF 0% var(--stop, 0%), 
-                        #073AFFFF var(--stop, 0%) 100%
+                    from 0deg at 50% 50%,
+                    color.adjust($color-accent, $lightness: 10%) 0% var(--stop, 0%),
+                    color.adjust($color-accent, $alpha: -0.82, $lightness: -10%) var(--stop, 0%) 100%
                 );
-
-                background-position: 0px 0px;
-                
                 z-index: -1;
-
-                // Carve out the inner area so .circle's background is visible
                 -webkit-mask:
                     linear-gradient(#fff 0 0) content-box,
                     linear-gradient(#fff 0 0);
@@ -312,8 +455,412 @@ $image-height: 15vh;
             }
         }
     }
+
+    &__misc {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: $space-2;
+        padding-top: $space-3;
+        border-top: 1px solid $color-border-soft;
+    }
+
+    &__misc-item {
+        @include flex-center(column);
+        gap: 0.15rem;
+        text-align: center;
+    }
+
+    &__misc-value {
+        @include tabular-nums;
+        font-family: 'Silkscreen', $font-main;
+        font-size: $font-size-small;
+        color: $color-light;
+    }
+
+    &__misc-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: color.adjust($color-light, $lightness: -35%);
+    }
 }
 
-.friendship-error {
-    color: white;
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+
+    &__label {
+        font-family: $font-main;
+        font-size: 0.85rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: color.adjust($color-light, $lightness: -20%);
+    }
+}
+
+// ---------------------------------------------------------------
+// Match history
+// ---------------------------------------------------------------
+.match-history,
+.friends-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    width: 100%;
+
+    &__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: $space-3;
+
+        h2 {
+            font-family: $font-main;
+            font-size: clamp(1.25rem, 3vw, 1.6rem);
+            font-weight: 400;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: $color-light;
+        }
+    }
+
+    &__count {
+        font-family: 'Silkscreen', $font-main;
+        font-size: 0.78rem;
+        color: color.adjust($color-light, $lightness: -25%);
+        white-space: nowrap;
+    }
+
+    &__list,
+    &__items {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: $space-2;
+        margin: 0;
+        padding: 0;
+    }
+
+    &__skeleton {
+        width: 100%;
+    }
+}
+
+.match-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) auto auto;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background: color.adjust($color-dark, $alpha: -0.3);
+    border: 1px solid $color-border-soft;
+    border-left: 3px solid $color-border;
+    @include hover-lift(-2px);
+
+    &--win {
+        border-left-color: $color-primary;
+    }
+
+    &--loss {
+        border-left-color: $color-danger;
+    }
+
+    &--draw {
+        border-left-color: $color-draw;
+    }
+
+    &--info {
+        border-left-color: $color-accent;
+    }
+
+    &__opponent {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        min-width: 0;
+    }
+
+    &__opponent-info {
+        min-width: 0;
+
+        h3 {
+            @include text-truncate;
+            font-family: $font-main;
+            font-size: $font-size-small;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            color: $color-light;
+        }
+    }
+
+    &__label {
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: color.adjust($color-light, $lightness: -38%);
+    }
+
+    &__stats {
+        display: flex;
+        gap: $space-4;
+    }
+
+    &__stat {
+        @include flex-center(column);
+        gap: 0.1rem;
+        text-align: center;
+        min-width: 3.5rem;
+
+        strong {
+            @include tabular-nums;
+            font-family: 'Silkscreen', $font-main;
+            font-size: $font-size-small;
+            color: $color-light;
+            font-weight: 400;
+        }
+
+        small {
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: color.adjust($color-light, $lightness: -40%);
+        }
+    }
+}
+
+// ---------------------------------------------------------------
+// Friends
+// ---------------------------------------------------------------
+.friend-card {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background: color.adjust($color-dark, $alpha: -0.3);
+    border: 1px solid $color-border-soft;
+    @include hover-lift(-2px);
+
+    &__info {
+        flex: 1;
+        min-width: 0;
+
+        h3 {
+            @include text-truncate;
+            font-family: $font-main;
+            font-size: $font-size-small;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            color: $color-light;
+        }
+    }
+
+    &__meta {
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: color.adjust($color-light, $lightness: -38%);
+    }
+}
+
+// ---------------------------------------------------------------
+// Friendship actions
+// ---------------------------------------------------------------
+.friendship {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+
+    &--loading {
+        min-height: 2.5rem;
+        justify-content: center;
+    }
+
+    &--error {
+        padding: $space-4;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-2;
+    }
+
+    &__btn {
+        appearance: none;
+        border-radius: $radius-pill;
+        font-family: $font-main;
+        font-size: 0.85rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: $space-2 $space-4;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: transform $dur-fast $ease-soft, filter $dur-fast $ease-soft,
+            background $dur-fast $ease-soft, border-color $dur-fast $ease-soft;
+
+        &:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+
+        &--primary {
+            background: $color-primary;
+            color: $color-dark;
+            box-shadow: $shadow-glow;
+
+            &:hover:not(:disabled) {
+                filter: brightness(1.08);
+            }
+        }
+
+        &--friends,
+        &--outgoing_pending {
+            background: color.adjust($color-primary, $alpha: -0.82);
+            color: $color-primary;
+            border-color: color.adjust($color-primary, $alpha: -0.5);
+            box-shadow: none;
+        }
+
+        &--incoming_pending {
+            background: $color-primary;
+            color: $color-dark;
+        }
+
+        &--blocked {
+            background: color.adjust($color-danger, $alpha: -0.85);
+            color: $color-danger;
+            border-color: color.adjust($color-danger, $alpha: -0.55);
+        }
+
+        &--idle {
+            background: color.adjust($color-accent, $alpha: -0.85);
+            color: color.adjust($color-accent, $lightness: 25%);
+            border-color: color.adjust($color-accent, $alpha: -0.5);
+        }
+
+        &--ghost {
+            background: transparent;
+            color: $color-light;
+            border-color: $color-border-soft;
+
+            &:hover:not(:disabled) {
+                border-color: $color-danger;
+                color: $color-danger;
+            }
+        }
+
+        &--outline {
+            background: transparent;
+            color: color.adjust($color-light, $lightness: -15%);
+            border-color: $color-border-soft;
+
+            &:hover:not(:disabled) {
+                color: $color-light;
+                border-color: color.adjust($color-accent, $alpha: -0.4);
+            }
+        }
+    }
+
+    &__error {
+        font-size: $font-size-small;
+        color: $color-danger;
+    }
+}
+
+// ---------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------
+@include respond-below(medium) {
+    .player-page-main {
+        padding: $space-3;
+    }
+
+    .player-page-info-container {
+        padding: $space-4;
+        border-radius: $radius-lg;
+    }
+
+    .player-profile-section__profile {
+        flex-direction: column;
+        align-items: stretch;
+        gap: $space-4;
+    }
+
+    .player-profile-section__player-share {
+        align-items: stretch;
+    }
+
+    .player-profile-section__share-btn {
+        justify-content: center;
+    }
+
+    .player-profile-section__socials {
+        justify-content: flex-start;
+    }
+
+    .player-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .match-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'opponent badge'
+            'stats stats';
+
+        .match-card__opponent {
+            grid-area: opponent;
+        }
+
+        .match-card__stats {
+            grid-area: stats;
+            justify-content: space-between;
+            border-top: 1px solid $color-border-soft;
+            padding-top: $space-2;
+        }
+
+        .status-badge {
+            grid-area: badge;
+        }
+    }
+}
+
+@include respond-below(small) {
+    .player-profile-section__identity {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: start;
+    }
+
+    .player-summary__stats-circles {
+        gap: $space-1;
+    }
+
+    .match-card__stat {
+        min-width: 0;
+    }
+}
+
+@include reduced-motion {
+    .player-information-section__panel,
+    .player-page-content {
+        animation: none;
+    }
+
+    .match-card:hover,
+    .friend-card:hover {
+        transform: none;
+    }
 }

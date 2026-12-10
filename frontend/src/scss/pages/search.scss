@@ -1,0 +1,227 @@
+@use '../utils/mixins' as *;
+@use '../utils/variables' as *;
+@use 'sass:color';
+
+.search-main {
+    min-height: 100vh;
+    width: 100%;
+    padding: clamp($space-3, 4vw, $space-7) $space-3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: $color-surface-sunken;
+    background-image: radial-gradient(
+        at center,
+        color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
+        transparent 3.5px
+    );
+    background-size: 5vh 5vh;
+}
+
+.search-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp($space-3, 2.5vw, $space-6);
+    width: min(100%, 62rem);
+}
+
+.search-panel {
+    @include card-surface(clamp($space-4, 3vw, $space-6));
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+    animation: ui-fade-up $dur-med $ease-soft both;
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        gap: $space-2;
+    }
+
+    &__eyebrow {
+        font-family: 'Silkscreen', $font-main;
+        font-size: 0.72rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: $color-primary;
+    }
+
+    h1 {
+        font-family: $font-main;
+        font-size: clamp(2rem, 6vw, 3.25rem);
+        font-weight: 400;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: $color-light;
+    }
+
+    p {
+        font-size: $font-size-small;
+        line-height: 1.45;
+        color: color.adjust($color-light, $lightness: -20%);
+        max-width: 34ch;
+    }
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+
+    &__label {
+        font-family: $font-main;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: color.adjust($color-light, $lightness: -18%);
+    }
+
+    &__field {
+        position: relative;
+        display: flex;
+        align-items: center;
+
+        i {
+            position: absolute;
+            left: $space-4;
+            font-size: 0.95rem;
+            color: color.adjust($color-light, $lightness: -35%);
+            pointer-events: none;
+        }
+
+        input {
+            appearance: none;
+            width: 100%;
+            border-radius: $radius-pill;
+            border: 1px solid $color-border-soft;
+            background: color.adjust($color-dark, $alpha: -0.2);
+            color: $color-light;
+            font-family: 'Silkscreen', $font-main;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            padding: $space-3 $space-4 $space-3 $space-8;
+            transition: border-color $dur-fast $ease-soft, box-shadow $dur-fast $ease-soft;
+
+            &::placeholder {
+                color: color.adjust($color-light, $lightness: -45%);
+                font-family: $font-main;
+                letter-spacing: 0.06em;
+            }
+
+            &:focus {
+                outline: none;
+                border-color: color.adjust($color-primary, $alpha: -0.4);
+                box-shadow: 0 0 0 3px color.adjust($color-primary, $alpha: -0.82);
+            }
+        }
+    }
+
+    &__submit {
+        appearance: none;
+        align-self: flex-start;
+        border: none;
+        border-radius: $radius-pill;
+        background: $color-primary;
+        color: $color-dark;
+        font-family: 'Silkscreen', $font-main;
+        font-size: 0.95rem;
+        letter-spacing: 0.1em;
+        text-transform: capitalize;
+        padding: $space-3 $space-6;
+        cursor: pointer;
+        box-shadow: $shadow-glow;
+        transition: filter $dur-fast $ease-soft, transform $dur-fast $ease-soft,
+            box-shadow $dur-fast $ease-soft;
+
+        &:hover:not(:disabled) {
+            filter: brightness(1.08);
+            box-shadow: 0 0 30px -2px color.adjust($color-primary, $alpha: -0.35);
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        &:disabled {
+            opacity: 0.65;
+            cursor: progress;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+}
+
+.search-results {
+    @include card-surface(clamp($space-4, 3vw, $space-6));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 18rem;
+    text-align: center;
+    animation: ui-fade-up $dur-med $ease-soft both;
+
+    &__hint {
+        @include flex-center(column);
+        gap: $space-3;
+        max-width: 34ch;
+
+        h2 {
+            font-family: $font-main;
+            font-size: clamp(1.25rem, 3vw, 1.6rem);
+            font-weight: 400;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: $color-light;
+        }
+
+        p {
+            font-size: $font-size-small;
+            line-height: 1.5;
+            color: color.adjust($color-light, $lightness: -22%);
+
+            strong {
+                color: $color-primary;
+                font-family: 'Silkscreen', $font-main;
+                font-weight: 400;
+            }
+        }
+    }
+
+    &__hint-icon {
+        @include flex-center(row);
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        font-size: 1.15rem;
+        color: $color-primary;
+        background: color.adjust($color-primary, $alpha: -0.88);
+        box-shadow: inset 0 0 0 1px color.adjust($color-primary, $alpha: -0.55);
+    }
+}
+
+@include respond-below(medium) {
+    .search-main {
+        align-items: flex-start;
+        padding-top: $space-6;
+    }
+
+    .search-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .search-results {
+        min-height: 12rem;
+    }
+}
+
+@include reduced-motion {
+    .search-panel,
+    .search-results {
+        animation: none;
+    }
+}

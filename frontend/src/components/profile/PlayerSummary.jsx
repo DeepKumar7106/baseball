@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react"
 import { fetchPlayerStat } from "../../scripts/player.api"
+import Avatar from "../ui/Avatar"
+import ErrorState from "../ui/ErrorState"
+import SkeletonLoader from "../ui/SkeletonLoader"
+import StatusBadge from "../ui/StatusBadge"
 
 export default function PlayerSummary({ user }) {
     const [playerStat, setPlayerStat] = useState(null)
@@ -44,55 +48,83 @@ export default function PlayerSummary({ user }) {
         return () => controller.abort()
     }, [user.id])
 
-    if (loading) return <div className="component-loading">Loading</div>
-    if (error) return <div className="component-error">{error}</div>
+    if (loading) {
+        return (
+            <div className="player-summary player-summary--loading">
+                <SkeletonLoader variant="card" count={2} />
+            </div>
+        )
+    }
+
+    if (error) {
+        return <ErrorState title="Stats unavailable" message={error} className="player-summary__error" />
+    }
 
     return (
-        <div className="player-information-section__container">
-            <div className="player-information-section__container-last-match">
-                <h2>last match</h2>
-                <div className="opponent-player">
-                    <div className="profile-img">
-                        {/* <img src="" alt="" /> */}
+        <div className="player-summary">
+            <article className="player-summary__last-match">
+                <header className="player-summary__header">
+                    <h2>last match</h2>
+                    <StatusBadge variant="info">summary</StatusBadge>
+                </header>
+
+                <div className="player-summary__opponent">
+                    <Avatar name="Opponent" size="lg" tone="muted" />
+                    <div className="player-summary__opponent-info">
+                        <h3>[OPPONENT-NAME]</h3>
+                        <p>[opponent-tag]</p>
                     </div>
-                        <div>
-                            <h3>[OPPONENT-NAME]</h3>
-                            <p>[opponent-tag]</p>
                 </div>
-                        </div>
-                <article>
-                    <h2>game summary</h2>
+
+                <div className="player-summary__game">
+                    <h3>game summary</h3>
                     <p><span>50</span> runs in <span>50</span> balls</p>
                     <p>player won/lost the game</p>
                     <p>opponent scored <span>50</span> runs in <span>50</span> balls</p>
-                </article>
-            </div>
-            <div className="player-information-section__container-stats">
-                <div className="player-information-section__container-stats-circles"
+                </div>
+            </article>
+
+            <div className="player-summary__stats">
+                <div
+                    className="player-summary__stats-circles"
                     style={{ "--stop": `${playerStat?.safeStop ? playerStat?.safeStop : 100}%` }}
                 >
-                    <div className="highscore">
+                    <div className="stat-card stat-card--highscore">
                         <div className="circle">
                             <p>{playerStat.highscore ? playerStat.highscore : 0}</p>
                         </div>
-                        <p>highscore</p>
+                        <p className="stat-card__label">highscore</p>
                     </div>
-                    <div className="win-ratio">
+                    <div className="stat-card stat-card--ratio">
                         <div className="circle">
                             <p>{playerStat.winRatio ? playerStat.winRatio : 0}</p>
                         </div>
-                        <p>Win-ratio</p>
+                        <p className="stat-card__label">win ratio</p>
                     </div>
-                    <div className="win-loss">
+                    <div className="stat-card stat-card--wl">
                         <div className="circle">
                             <p>
-                            {`${playerStat.totalWins ? playerStat.totalWins : 0}/${playerStat.lostGames ? playerStat.lostGames : 0}`}
+                                {`${playerStat.totalWins ? playerStat.totalWins : 0}/${playerStat.lostGames ? playerStat.lostGames : 0}`}
                             </p>
                         </div>
-                        <p>win/loss</p>
+                        <p className="stat-card__label">win / loss</p>
                     </div>
                 </div>
-                <div className="player-information-section__container-stats-misc"></div>
+
+                <div className="player-summary__misc">
+                    <span className="player-summary__misc-item">
+                        <span className="player-summary__misc-value">{playerStat.totalGames || 0}</span>
+                        <span className="player-summary__misc-label">games played</span>
+                    </span>
+                    <span className="player-summary__misc-item">
+                        <span className="player-summary__misc-value">{playerStat.totalWins || 0}</span>
+                        <span className="player-summary__misc-label">wins</span>
+                    </span>
+                    <span className="player-summary__misc-item">
+                        <span className="player-summary__misc-value">{playerStat.lostGames || 0}</span>
+                        <span className="player-summary__misc-label">losses</span>
+                    </span>
+                </div>
             </div>
         </div>
     )

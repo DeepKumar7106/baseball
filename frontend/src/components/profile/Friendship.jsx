@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import { acceptFriend, addFriend, checkFriendship, removeFriend } from "../../scripts/friends.api"
+import ErrorState from "../ui/ErrorState"
+import LoadingSpinner from "../ui/LoadingSpinner"
 
 const STATUS_MAP = {
     INCOMING_PENDING : "Accept", // add a reject button if it is an incoming request
@@ -55,8 +57,17 @@ export default function Friendship({ sender, receiver }) {
         return null
     }
     
-    if (loading) return <div className="component-loading">Loading</div>
-    if (error) return <div className="component-error">{error}</div>
+    if (loading) {
+        return (
+            <span className="friendship friendship--loading">
+                <LoadingSpinner size="sm" label="checking" />
+            </span>
+        )
+    }
+
+    if (error && !friendshipStatus) {
+        return <ErrorState title="Friendship unavailable" message={error} className="friendship friendship--error" />
+    }
     
     const applyStatus = (nextState) => {
         setFriendshipStatus(nextState)
@@ -117,35 +128,39 @@ export default function Friendship({ sender, receiver }) {
     }
 
     return (
-        <> 
-            <div className="player-profile-section__player-details__button-wrapper">
-                <button 
+        <div className="friendship" data-state={friendshipStatus}>
+            <div className="friendship__actions" role="group" aria-label="Friendship actions">
+                <button
                     type="button"
                     disabled = { submitting || friendshipStatus === "BLOCKED" }
-                    className="player-profile-section__player-details__button button-1"
+                    className={`friendship__btn friendship__btn--primary friendship__btn--${friendshipStatus.toLowerCase() || "idle"}`}
                     onClick={ handlePrimaryClick }
                     >
-                    {submitting ? "Sending.... " : buttonMessage}
+                    {submitting ? "sending..." : buttonMessage}
                 </button>
                 {friendshipStatus === "INCOMING_PENDING" && (
-                    <button 
+                    <button
                         type="button"
                         disabled = {submitting}
                         onClick={() => {performFriendAction("REJECT")}}
-                        className="player-profile-section__player-details__button button-reject"
+                        className="friendship__btn friendship__btn--ghost"
                     >
                         Reject
                     </button>
                 )}
-                <button 
+                <button
                     type="button"
                     disabled = { submitting || friendshipStatus === "BLOCKED" }
-                    className="player-profile-section__player-details__button button-2"
+                    className="friendship__btn friendship__btn--outline"
                     // onclick multiplayer 1 v 1, if the other player online too
                 >
-                        match 
+                    match
                 </button>
             </div>
-        </>
+
+            {error && (
+                <p className="friendship__error" role="alert">{error}</p>
+            )}
+        </div>
     )
 }

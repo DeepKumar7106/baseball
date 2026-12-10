@@ -2,174 +2,244 @@
 @use '../utils/variables' as *;
 @use 'sass:color';
 
-$bg-dark-900 : color.adjust($color-accent, $lightness: -55%);
-$bg-dark-600 : color.adjust($color-accent, $lightness: -50%);
-$bg-dark-300 : color.adjust($color-accent, $lightness: -40%, $alpha : -0.2);
-$form-width : 25vw;
-
 .form-main {
     @include flex-center(column);
-    width: 100vw;
-    height: 100vh;
-    background: $color-light;
-    anchor-name: --form-main;
+    position: relative;
+    min-height: 100dvh;
+    width: 100%;
+    padding: clamp($space-3, 4vw, $space-7) $space-3;
+    background-color: $color-surface-sunken;
+    background-image: radial-gradient(
+        at center,
+        color.adjust($color-accent, $alpha: -0.7, $lightness: 40%) 1.5px,
+        transparent 3.5px
+    );
+    background-size: 5vh 5vh;
 
     &__message {
-        width: $form-width;
-        padding: 1rem;
         @include flex-center(row);
         justify-content: space-between;
-        background-color: color.adjust($color-primary, $lightness: 10%, $alpha: -0.3);
+        gap: $space-3;
         position: absolute;
-        position-anchor: --form-main;
-        top: calc(anchor(top) + 4%);
-        border-radius: 2.5vh;
-        border: 0.3vh solid $color-secondary;
-        font-size: 2.5vh;
+        top: clamp($space-2, 3vw, $space-5);
+        left: 0;
+        right: 0;
+        margin-inline: auto;
+        z-index: 5;
+        width: min(calc(100% - 2rem), 30rem);
+        padding: $space-3 $space-4;
+        border-radius: $radius-pill;
+        border: 1px solid $color-secondary;
+        background: color.adjust($color-primary, $lightness: 10%, $alpha: -0.1);
+        color: $color-dark;
+        font-family: $font-main;
+        font-size: $font-size-small;
+        box-shadow: $shadow-card;
+        cursor: pointer;
+        animation: ui-fade-up $dur-med $ease-soft both;
 
-        & span {
-            height: 0.1vh;
-            width: 4vh;
-            background-color: $bg-dark-900;
-            transform: rotate(45deg);
-            display: inline-block;
+        span {
+            position: relative;
+            flex-shrink: 0;
+            width: 1rem;
+            height: 1rem;
+
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 0;
+                width: 100%;
+                height: 2px;
+                border-radius: $radius-pill;
+                background: $color-dark;
+            }
+
+            &::before {
+                transform: rotate(45deg);
+            }
 
             &::after {
-                content: "";
-                height: 0.1vh;
-                width: 4vh;
-                position: absolute;
-                top: 0;
-                left: 0;
-                background-color: $bg-dark-900;
-                transform: rotate(90deg);
+                transform: rotate(-45deg);
             }
         }
     }
 }
 
-body:has(.form-main) nav{
+body:has(.form-main) nav {
     display: none;
 }
 
-#registerCheckboxWrapper {
-    @include flex-center(row);
-    color: $color-shadow-dark;
-    font-size: $font-size-small;
-    flex-direction: row-reverse;
-    margin-block-start: 2rem;
-    margin-block-end: 1rem;
-    justify-content: left;
-    width: 100%;
-
-    & input {
-        margin-right: 10px;
-    }
-}
-
-// * {
-//     outline: auto;
-// }
-
 .auth-form {
-    @include flex-center(column);
-    border-radius: 2vh;
-    padding: 1.5rem 2rem;
-    background: $bg-dark-900;
-    height: 75vh;
-    width: $form-width;
-    justify-content: start;
-    
-    & h2 {
-        color: $color-accent;
-        font-size: $font-size-xlarge;;
-        // margin-block: 1rem;
-        width: 100%;
+    @include card-surface(clamp($space-4, 3vw, $space-6));
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    width: min(100%, 26rem);
+    animation: ui-fade-up $dur-med $ease-soft both;
+
+    h2 {
+        font-family: $font-main;
+        font-size: clamp(2rem, 7vw, 2.75rem);
+        font-weight: 400;
+        letter-spacing: 0.1em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: $color-primary;
     }
 
     & > p {
-        color: color.adjust($color-light, $alpha: -0.3);
-        width: 100%;
-        
-        & span,
-        & a {
+        font-size: $font-size-small;
+        line-height: 1.45;
+        color: color.adjust($color-light, $lightness: -25%);
+
+        span,
+        a {
+            color: $color-primary;
             text-decoration: none;
-            color: color.adjust($color-accent, $alpha: -0.1);
+            cursor: pointer;
+
+            &:hover {
+                text-decoration: underline;
+            }
         }
+    }
+
+    &__redirect {
+        margin: 0;
     }
 
     &__nav-wrapper {
         @include flex-center(row);
-        width: 60%;
-        height: 5vh;
-        background: $bg-dark-600;
-        border-radius: 100vh;
-        color: color.adjust($color-primary-lighter, $alpha : -0.4);
-        margin-block: 2vh;
+        width: 100%;
+        padding: 0.25rem;
+        border-radius: $radius-pill;
+        background: $color-surface-sunken;
+        border: 1px solid $color-border-soft;
 
-        & span {
-            width: 50%;
-            height: 100%;
+        span {
+            flex: 1;
             text-align: center;
-            align-content: center;
-            font-size: 2.5vh;
-            font-weight: 100;
+            padding: $space-2 $space-3;
+            border-radius: $radius-pill;
+            font-family: $font-main;
+            font-size: 0.85rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: color.adjust($color-light, $lightness: -30%);
+            cursor: pointer;
+            transition: color $dur-fast $ease-soft, background $dur-fast $ease-soft;
         }
     }
-    
-    &__nav-wrapper > .form-span-active {
-        background: $bg-dark-300;
-        color: $color-light;
-        border-radius: 100vh;
+
+    .form-span-active {
+        background: $color-primary;
+        color: $color-dark;
+        box-shadow: $shadow-glow;
     }
-    
+
+    input[type='text'],
+    input[type='password'],
+    input[type='email'] {
+        appearance: none;
+        width: 100%;
+        border: 1px solid $color-border-soft;
+        border-radius: $radius-pill;
+        background: color.adjust($color-dark, $alpha: -0.2);
+        color: $color-light;
+        font-family: 'Silkscreen', $font-main;
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+        padding: $space-3 $space-4;
+        transition: border-color $dur-fast $ease-soft, box-shadow $dur-fast $ease-soft;
+
+        &::placeholder {
+            color: color.adjust($color-light, $lightness: -45%);
+            font-family: $font-main;
+            letter-spacing: 0.06em;
+        }
+
+        &:focus {
+            outline: none;
+            border-color: color.adjust($color-primary, $alpha: -0.4);
+            box-shadow: 0 0 0 3px color.adjust($color-primary, $alpha: -0.82);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    input[type='submit'] {
+        appearance: none;
+        width: 100%;
+        margin-top: $space-2;
+        border: none;
+        border-radius: $radius-pill;
+        background: $color-primary;
+        color: $color-dark;
+        font-family: 'Silkscreen', $font-main;
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+        text-transform: capitalize;
+        padding: $space-3 $space-5;
+        cursor: pointer;
+        box-shadow: $shadow-glow;
+        transition: filter $dur-fast $ease-soft, transform $dur-fast $ease-soft,
+            box-shadow $dur-fast $ease-soft;
+
+        &:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 0 30px -2px color.adjust($color-primary, $alpha: -0.35);
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
 }
 
 .form-client-errors {
     width: 100%;
-    font-weight: 100;
-    font-size: 2vh;
-    font-family: sans-serif;
-    color: #f00;
-}
-
-input[type=submit] {
-    background: $color-primary;
-    border: none;
-    border-radius:  10vw;
-    bottom: -2rem;
-    font-family: $font-main;
-    color: $bg-dark-900;
-    cursor: pointer;
-    font-size: $font-size-base;   
-    padding: 1.5vh;
-    margin-top: auto;
-    align-self: flex-end;
-    width: 10vw;
-}
-
-
-input[type=text],
-input[type=password],
-input[type=email] {
-    border: none;
-    background: $bg-dark-300;
-    font-size: $font-size-base;
-    margin-block: 0.5rem;
-    padding: 1vh 2vh;
-    border-radius: 2vh;
-    width: 100%;
-    color: $color-light;
-    font-family: monospace;
-}
-
-input[type=text]::placeholder,
-input[type=password]::placeholder,
-input[type=email]::placeholder {
-    opacity: 0.6;
-    color: $color-light;
-    font-weight: 100;
     font-size: $font-size-small;
-    font-family: $font-main;
-    letter-spacing: 1.5px;
+    color: $color-danger;
+}
+
+#registerCheckboxWrapper {
+    @include flex-center(row-reverse);
+    justify-content: flex-start;
+    gap: $space-2;
+    width: 100%;
+    font-size: $font-size-small;
+    color: color.adjust($color-light, $lightness: -20%);
+
+    input {
+        accent-color: $color-primary;
+        width: 1rem;
+        height: 1rem;
+    }
+}
+
+@include respond-below(small) {
+    .form-main {
+        padding: $space-3;
+        justify-content: flex-start;
+        padding-top: $space-6;
+    }
+
+    .auth-form {
+        padding: $space-4;
+    }
+}
+
+@include reduced-motion {
+    .auth-form,
+    .form-main__message {
+        animation: none;
+    }
 }
