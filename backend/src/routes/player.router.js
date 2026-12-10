@@ -190,4 +190,100 @@ router.get('/history/:playerId', async (req, res) => {
     })
 })
 
+// fetch last match stats
+// SELECT
+//   s."totalScore" AS score,
+//   s."ballsPlayed" AS ballsplayed,
+//   opp.username AS opponent,
+//   opp.playerTag AS opponentTag,
+//   s2."totalScore" AS oppScore,
+//   s2."ballsPlayed" AS oppBallsplayed,
+//   CASE
+//     WHEN g."winningPlayerID" IS NULL THEN 'draw'
+//     WHEN g."winningPlayerID" = u.id THEN 'won'
+//     ELSE 'lost'
+//   END AS outcome,
+//   g."winningPlayerID"
+// FROM "User" u
+// JOIN "Score" s
+//   ON u.id = s."playerID"
+// JOIN "Game" g
+//   ON s."gameID" = g.id
+// LEFT JOIN "Score" s2
+//   ON s2."gameID" = s."gameID"
+//   AND s2."playerID" <> s."playerID"
+// LEFT JOIN "User" opp
+//   ON opp.id = s2."playerID"
+// WHERE u.id = 'c77dd9a9-77c1-4fa6-8c2b-b88078627891'
+// ORDER BY s."createdAt" DESC
+// LIMIT 1;
+router.get('/lastmatch/:playerId', async (req, res) => {
+    const { playerId } = req.params
+
+    console.log("last match")
+
+    if (!playerId) {
+        return res.status(400).json({
+            success: false,
+            message: "Player id is needed!"
+        })
+    }
+
+    try {
+        const row = await prisma.score.findFirst({
+            where: { playerID: playerId },
+            orderBy : { createdAt: "desc" },
+            select: {
+                gameID: true,
+                ballsPlayed: true,
+                totalScore: true,
+                game: {
+                    select: {
+                        winningPlayerID: true,
+                        scores: {
+                            where: { playerID: { not: playerId }},
+                            select: {
+                                ballsPlayed: true,
+                                totalScore: true,
+                                player: {
+                                    select: {
+                                        username: true,
+                                        playerTag: true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                }
+            }
+        })
+
+        const player = row
+        const opponent = row.game.scores?.[0]
+        const isWon = player.game.winningPlayerID === playerId
+
+        const formatted = {
+            opponentName: opponent?.player?.username ?? "Konata",
+            opponetTag: opponent?.player?.playerTag ?? null,
+            playerScore: player.totalScore,
+            playerBalls: player.ballsPlayed,
+            opponentScore: opponent?.totalScore ?? null,
+            opponentBalls: opponent?.ballsPlayed ?? null,
+            isWon,
+        }
+        
+        return res.status(200).json({
+            success: true,
+            message: "Successfully fetched the last match stats",
+            body: { formatted }
+        })
+    } catch (error) {
+        console.error("Error during fetching last match", error)
+        return res.status(400).json({
+            success: false,
+            message: `Error during fetching last match, ${error}`,
+        })
+    }
+})
+
 export default router

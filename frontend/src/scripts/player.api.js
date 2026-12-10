@@ -14,8 +14,22 @@ async function fetchPlayerHistory(playerId, signal) {
     }
 
     const data = await res.json()
-    console.log(data.body.gameHistory)
+    
     return data.body.gameHistory
 }
 
-export { fetchPlayerStat, fetchPlayerHistory }
+async function fetchLastMatch(playerId, signal) {
+    const res = await fetch(`http://localhost:5000/api/player/lastmatch/${playerId}`, { signal })
+    
+    const data = await res.json().catch(() => ({}))
+    
+    if (!res.ok) {
+        throw new Error(data.message || `Failed to load last match (${res.status})`)
+    }
+    
+    console.log(data.body)
+    return data.body.formatted
+    
+}
+
+export { fetchPlayerStat, fetchPlayerHistory, fetchLastMatch }

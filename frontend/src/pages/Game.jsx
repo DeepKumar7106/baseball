@@ -23,9 +23,14 @@ export default function Game() {
         (gameDetails?.gameMode && gameDetails.gameMode !== "singlePlayer")
     )
 
-    console.log(gameDetails.inningMode)
     const winnerRecorded = useRef(false)
-    const totalBallsPlayed = useRef(0)
+    const playerBallsBatted = useRef(0)
+    const cpuBallsBatted = useRef(0)
+
+    // Track which inning (1 or 2) each side batted in
+    const initialMode = gameDetails?.inningMode || "batting"
+    const playerBattingInning = useRef(initialMode === "batting" ? 1 : 2)
+    const cpuBattingInning = useRef(initialMode === "batting" ? 2 : 1)
 
     const [playerInput, setPlayerInput] = useState(0)
     const [oppnInput, setOppnInput] = useState(0)
@@ -51,6 +56,10 @@ export default function Game() {
         if (!user?.id || !gameDetails) return
 
         const nextMaxBalls = Number(gameDetails.ballCount) || 15
+        const nextMode = gameDetails.inningMode || "batting"
+
+        playerBattingInning.current = nextMode === "batting" ? 1 : 2
+        cpuBattingInning.current = nextMode === "batting" ? 2 : 1
 
         setBallCount(nextMaxBalls)
         setMode(gameDetails.inningMode || "batting")
@@ -105,8 +114,12 @@ export default function Game() {
         if (!gameplayMode) {
             return
         }
-
-        totalBallsPlayed.current += 1
+    
+        if (mode === "batting") {
+            playerBallsBatted.current += 1
+        } else {
+            cpuBallsBatted.current += 1
+        }
 
         const isStrike = checkStrike(userMove, opponentMove)
         const nextStrikeCount = isStrike ? strikeCount + 1 : 0
@@ -159,8 +172,8 @@ export default function Game() {
         const scoreDetails = {
             playerID: user.id,
             gameID: gameParameters.gameID,
-            inningNumber: 2,
-            ballsPlayed: totalBallsPlayed.current,
+            inningNumber: playerBattingInning.current,
+            ballsPlayed: playerBallsBatted.current,
             totalScore: player.score,
         }
 
@@ -171,8 +184,8 @@ export default function Game() {
                 postScore({
                     playerID: cpuPlayerID,
                     gameID: gameParameters.gameID,
-                    inningNumber: 2,
-                    ballsPlayed: totalBallsPlayed.current,
+                    inningNumber: cpuBattingInning.current,
+                    ballsPlayed: cpuBallsBatted.current,
                     totalScore: opponent.score,
                 })
             )

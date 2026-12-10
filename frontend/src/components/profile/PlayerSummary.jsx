@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { fetchPlayerStat } from "../../scripts/player.api"
+import { fetchLastMatch, fetchPlayerStat } from "../../scripts/player.api"
 import Avatar from "../ui/Avatar"
 import ErrorState from "../ui/ErrorState"
 import SkeletonLoader from "../ui/SkeletonLoader"
@@ -15,37 +15,53 @@ export default function PlayerSummary({ user }) {
         setLoading(true)
         setError(null)
 
-        fetchPlayerStat(user.id, controller.signal)
-        .then((result) => {
-            const { highscore, totalGames, totalWins } = result.body
-            // add a validation for win <= games
-            const lostGames = totalGames - totalWins 
-            const winRatio = totalGames > 0 ? Number(((totalWins / totalGames) * 100).toFixed(2)) : 0
-            const safeStop = Number.isFinite(Number(winRatio))
+        let isCurrent = true
+        Promise.allSettled([
+            fetchPlayerStat(user.id, controller.signal),
+            fetchLastMatch(user.id, controller.signal)
+        ])
+        .then(([stat, lastMatch]) => {
+            if (!isCurrent) return
+
+            if (stat.status === "fulfilled") {   
+                const { highscore, totalGames, totalWins } = stat.value.body
+                // add a validation for win <= games
+                const lostGames = totalGames - totalWins 
+                const winRatio = totalGames > 0 ? Number(((totalWins / totalGames) * 100).toFixed(2)) : 0
+                const safeStop = Number.isFinite(Number(winRatio))
                 ? Math.max(0, Math.min(100, Number(winRatio)))
                 : 0;
             
-            
-            setPlayerStat(
-                {
-                    highscore,
-                    totalGames,
-                    totalWins,
-                    lostGames,
-                    winRatio,
-                    safeStop
-                }
-            )
-            setLoading(false)
-        })
-        .catch((err) => {
-            if (err.name !== "AbortError") {
-                setError(err.message)
-                setLoading(false)
+                
+                setPlayerStat(
+                    {
+                        highscore,
+                        totalGames,
+                        totalWins,
+                        lostGames,
+                        winRatio,
+                        safeStop
+                    }
+                )
+            } else if (stat.reason?.name !== "AbortError") {
+                setError(stat.reason?.message || "Failed to load player stats");
+            }
+
+            if (lastMatch.status === "fulfilled") {
+                console.log(lastMatch.value)
+            } else if (lastMatch.reason?.name !== "AbortError") {
+                console.error("Failed to load last match:", lastMatch.reason);
             }
         })
+        .finally(() => { 
+            if (isCurrent) 
+                setLoading(false) 
+        })
 
-        return () => controller.abort()
+        return () => {
+            isCurrent = false    
+            controller.abort()
+        }
     }, [user.id])
 
     if (loading) {
