@@ -12,6 +12,11 @@ const PUBLIC_USER_FIELDS = {
     createdAt: true,
 }
 
+const normaliseTag = (playerTag) => {
+    if (!playerTag.startsWith('#')) return playerTag
+    return playerTag.slice(1).toLowerCase()
+}
+
 router.get('/search', async (req, res) => {
     const rawInput = req.query.inputTag
 
@@ -22,31 +27,14 @@ router.get('/search', async (req, res) => {
     const inputTag = rawInput.trim()
 
     try {
-        if (inputTag.startsWith('#')) {
-            const playerTag = inputTag.slice(1).toLowerCase()
+        const playerTag = normaliseTag(inputTag)
 
-            if (!validatePlayerTag(playerTag)) {
-                return res.status(404).json({ error: 'No player found and tag is invalid!' })
-            }
-
-            const user = await prisma.user.findUnique({
-                where: { playerTag },
-                select: PUBLIC_USER_FIELDS,
-            })
-
-            if (!user) {
-                return res.status(404).json({ error: 'No player found!' })
-            }
-
-            return res.status(200).json({
-                success: true,
-                message: 'Player found',
-                user,
-            })
+        if (!validatePlayerTag(playerTag)) {
+            return res.status(404).json({ error: 'No player found and tag is invalid!' })
         }
 
         const user = await prisma.user.findUnique({
-            where: { username: inputTag },
+            where: { playerTag: inputTag },
             select: PUBLIC_USER_FIELDS,
         })
 
@@ -63,6 +51,39 @@ router.get('/search', async (req, res) => {
         console.error('Player query error:', error)
         return res.status(500).json({ error: 'Internal server anomaly occurred during fetching player.' })
     }
+})
+
+router.get('/checkPlayer/:playerTag', async (req, res) => {
+    const { playerTag } = req.params
+
+    if (!playerTag) {
+        return res.status(400).json({ error: 'A player tag or username is required.' })
+    }
+
+    try {
+        const normalisedTag = normaliseTag(playerTag.trim())
+        if (!validatePlayerTag(normalisedTag)) {
+            return res.status(404).json({ error: 'No player found and tag is invalid!' })
+        }
+        
+        const user = await prisma.user.findUnique({
+            where: { playerTag: normalisedTag },
+        })
+        
+        if (!user) {
+            return res.status(404).json({ error: 'No player found!' })
+        }
+        
+        return res.status(200).json({
+            success: true,
+            message: 'Player found',
+            body: ""
+        })          
+    } catch (error) {
+        console.error('Player query error:', error)
+        return res.status(500).json({ error: 'Internal server anomaly occurred during fetching player.' })
+    }
+
 })
 
 router.get('/:playerId/stat', async (req, res) => {

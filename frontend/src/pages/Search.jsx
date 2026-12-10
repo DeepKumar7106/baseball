@@ -13,8 +13,13 @@ export default function Search() {
         e.preventDefault()
         setError("")
 
+        const normaliseTag = (playerTag) => {
+            if (!playerTag.startsWith('#')) return playerTag
+            return playerTag.slice(1).toLowerCase()
+        }
+
         const formData = new FormData(e.target)
-        const inputTag = formData.get('inputTag')?.toString().trim()
+        const inputTag = normaliseTag(formData.get('inputTag')?.toString().trim())
 
         if (!inputTag) {
             setError("Enter a player tag or username.")
@@ -25,7 +30,7 @@ export default function Search() {
 
         try {
             const response = await fetch(
-                `${API_URL}/api/player/search?inputTag=${encodeURIComponent(inputTag)}`,
+                `${API_URL}/api/player/checkPlayer/${encodeURIComponent(inputTag)}`,
                 {
                     method: "GET",
                     headers: {
@@ -40,9 +45,7 @@ export default function Search() {
                 throw new Error(data.error || "Search failed")
             }
 
-            navigate(`/u/${encodeURIComponent(inputTag)}`, 
-                { state: data.user }
-            )
+            navigate(`/u/${encodeURIComponent(inputTag)}`)
         } catch (searchError) {
             setError(searchError.message)
         } finally {

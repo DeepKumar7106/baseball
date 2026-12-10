@@ -32,4 +32,16 @@ async function fetchLastMatch(playerId, signal) {
     
 }
 
-export { fetchPlayerStat, fetchPlayerHistory, fetchLastMatch }
+async function fetchPlayerData(playerTag, signal) {
+    const res = await fetch(`http://localhost:5000/api/player/search?inputTag=${encodeURIComponent(playerTag)}`, { signal })
+
+    const data = await res.json()
+
+    if (!res.ok) {
+        throw new Error(data.message || `Failed to fetch player information ${res.status}`)
+    }
+
+    return data.user
+}
+
+export { fetchPlayerStat, fetchPlayerHistory, fetchLastMatch, fetchPlayerData }
