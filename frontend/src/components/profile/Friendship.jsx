@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { acceptFriend, addFriend, checkFriendship, removeFriend } from "../../scripts/friends.api"
 import ErrorState from "../ui/ErrorState"
 import LoadingSpinner from "../ui/LoadingSpinner"
+import { useAuth } from "../../context/useAuth"
 
 const STATUS_MAP = {
     INCOMING_PENDING : "Accept", // add a reject button if it is an incoming request
@@ -17,6 +18,9 @@ export default function Friendship({ sender, receiver }) {
     const [ loading, setLoading ] = useState(true)
     const [ submitting, setSubmitting ] = useState(false)
     const [ error, setError ] = useState("")
+
+    const { token } = useAuth()
+
     useEffect(() => {
         if (!sender || !receiver || sender === receiver) {
             setLoading(false)
@@ -82,19 +86,19 @@ export default function Friendship({ sender, receiver }) {
         try {
             switch (action) {
                 case "ADD": {
-                        const { status } = await addFriend(sender, receiver)
+                        const { status } = await addFriend(sender, receiver, token)
                         if (status === 201) applyStatus("OUTGOING_PENDING")
                         }
                     break
                     case "ACCEPT": {
-                            const { status } = await acceptFriend(sender, receiver)
+                            const { status } = await acceptFriend(sender, receiver, token)
                             if (status === 200 || status === 201) applyStatus("FRIENDS")
                         }
 
                     break
                 case "REJECT":
                 case "REMOVE": {
-                        const res = await removeFriend(sender, receiver)
+                        const res = await removeFriend(sender, receiver, token)
                         if (res?.status === 200 || res?.status === 204 || res?.ok) applyStatus("NONE")
                     }
                     break

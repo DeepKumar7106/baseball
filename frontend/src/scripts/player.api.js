@@ -26,10 +26,8 @@ async function fetchLastMatch(playerId, signal) {
     if (!res.ok) {
         throw new Error(data.message || `Failed to load last match (${res.status})`)
     }
-    
-    console.log(data.body)
-    return data.body.formatted
-    
+
+    return data?.body?.formatted ?? []
 }
 
 async function fetchPlayerData(playerTag, signal) {

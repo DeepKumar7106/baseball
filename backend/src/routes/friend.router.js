@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma.js'
+import { requireAuth } from '../middleware/auth.middleware.js'
 
 const router = Router()
 
@@ -69,9 +70,9 @@ router.post('/check', async (req, res) => {
     })
 })
 
-router.post('/add', async ( req, res) => {
+router.post('/add', requireAuth, async ( req, res) => {
     try {
-        console.log("adding,,,")
+        const playerId = req.user?.id
         const { tom, jerry } = req.body
         
         if (!tom || !jerry) {
@@ -85,6 +86,26 @@ router.post('/add', async ( req, res) => {
             return res.status(400).json({
                 success: false,
                 message: 'both id should be unique.'         
+            })
+        }
+
+        const record = await prisma.user.findUnique({
+            where: { id: tom }
+        })
+        
+        if (!record) {
+            return res.status(404).json({
+                success: false,
+                message: `No resource exists, ${record.status}`
+            })
+        }
+
+        const isAllowed = record.id === playerId
+        
+        if (!isAllowed) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden access'         
             })
         }
         
@@ -123,9 +144,9 @@ router.post('/add', async ( req, res) => {
     }
 })
 
-router.post('/remove', async ( req, res ) => {
+router.post('/remove', requireAuth, async ( req, res ) => {
     try {
-        console.log("removing.....")
+        const playerId = req.user?.id
         const { tom, jerry } = req.body
         
         if (!tom || !jerry) {
@@ -141,13 +162,38 @@ router.post('/remove', async ( req, res ) => {
                 message: 'both id should be unique.'         
             })
         }
+        
+        if (playerId !== tom) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden access'         
+            })
+        }
+        
+        const record = await prisma.user.findUnique({
+            where: { id: tom }
+        })
+        
+        if (!record) {
+            return res.status(404).json({
+                success: false,
+                message: `No resource exists, ${record.status}`
+            })
+        }
+
+        const isAllowed = record.id === playerId
+        
+        if (!isAllowed) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden access'         
+            })
+        }
 
         const existing = await isFriendship(tom, jerry)
 
-        console.log(existing)
-
         if (!existing) {
-            return res.status(400).json({
+            return res.status(404).json({
                 success: false,
                 message: `No friendship exists, ${existing.status}`
             })
@@ -173,9 +219,9 @@ router.post('/remove', async ( req, res ) => {
     }
 })
 
-router.post('/accept', async (req, res) => {
+router.post('/accept', requireAuth, async (req, res) => {
     try {
-        console.log("accepting.....")
+        const playerId = req.user?.id
         const { tom, jerry } = req.body
         
         if (!tom || !jerry) {
@@ -189,6 +235,26 @@ router.post('/accept', async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: 'both id should be unique.'         
+            })
+        }
+
+        const record = await prisma.user.findUnique({
+            where: { id: tom }
+        })
+        
+        if (!record) {
+            return res.status(404).json({
+                success: false,
+                message: `No resource exists, ${record.status}`
+            })
+        }
+
+        const isAllowed = record.id === playerId
+        
+        if (!isAllowed) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden access'         
             })
         }
         

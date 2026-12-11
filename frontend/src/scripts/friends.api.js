@@ -1,7 +1,10 @@
-async function addFriend( tom, jerry ) {
+async function addFriend( tom, jerry, token ) {
     const res = await fetch('http://localhost:5000/api/friend/add', {
         method : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+            ...(token ? { Authorization : `Bearer ${token}`}: {}),
+            "Content-Type": "application/json" 
+        },
         body: JSON.stringify({ tom, jerry })
     })
     if (!res.ok) {
@@ -11,11 +14,14 @@ async function addFriend( tom, jerry ) {
     return { status: res.status, body: res.body }
 }
 
-async function removeFriend( tom, jerry ) {
+async function removeFriend( tom, jerry, token ) {
     console.log("triggered")
     const res = await fetch('http://localhost:5000/api/friend/remove', {
         method : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+            ...(token ? { Authorization : `Bearer ${token}`}: {}),
+            "Content-Type": "application/json" 
+        },
         body: JSON.stringify({ tom, jerry })
     })
     if (!res.ok) {
@@ -40,10 +46,13 @@ async function blockFriend( tom, jerry ) {
     
 }
 
-async function acceptFriend( tom, jerry ) {
+async function acceptFriend( tom, jerry, token ) {
     const res = await fetch('http://localhost:5000/api/friend/accept', {
         method : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+            ...(token ? { Authorization : `Bearer ${token}`}: {}),
+            "Content-Type": "application/json" 
+        },
         body: JSON.stringify({ tom, jerry })
     })
     if (!res.ok) {

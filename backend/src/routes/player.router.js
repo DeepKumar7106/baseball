@@ -241,8 +241,6 @@ router.get('/history/:playerId', async (req, res) => {
 router.get('/lastmatch/:playerId', async (req, res) => {
     const { playerId } = req.params
 
-    console.log("last match")
-
     if (!playerId) {
         return res.status(400).json({
             success: false,
@@ -279,6 +277,13 @@ router.get('/lastmatch/:playerId', async (req, res) => {
             }
         })
 
+        if (!row) {
+            return res.status(200).json({
+                success: true,
+                message: "no matches played yet",
+                body: []
+            })
+        }
         const player = row
         const opponent = row.game.scores?.[0]
         const isWon = player.game.winningPlayerID === playerId

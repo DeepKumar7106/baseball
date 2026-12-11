@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "seed": "node prisma/seed.js",
+    "seed": "node prisma/seed-friendships.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -15,6 +15,7 @@
   "type": "module",
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.8.0",
+    "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.9.1",
     "bcrypt": "^6.0.0",
     "better-sqlite3": "^12.11.1",

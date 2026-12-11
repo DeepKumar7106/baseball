@@ -4,12 +4,14 @@ import Avatar from "../ui/Avatar"
 import ErrorState from "../ui/ErrorState"
 import SkeletonLoader from "../ui/SkeletonLoader"
 import StatusBadge from "../ui/StatusBadge"
+import EmptyState from "../ui/EmptyState"
 
 export default function PlayerSummary({ user }) {
     const [playerStat, setPlayerStat] = useState(null)
     const [lastMatch, setLastMatch] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+    const [isLastMatch, setIsLastMatch] = useState(true)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -49,10 +51,18 @@ export default function PlayerSummary({ user }) {
             }
 
             if (lastMatch.status === "fulfilled") {
-                setLastMatch(lastMatch?.value ?? null)
+                const matchData = lastMatch.value?.body ?? lastMatch.value ?? null
+                const normalizedMatch = Array.isArray(matchData)
+                    ? (matchData[0] ?? null)
+                    : matchData
 
+                setLastMatch(normalizedMatch)
+                setIsLastMatch(Boolean(normalizedMatch))
+                
             } else if (lastMatch.reason?.name !== "AbortError") {
                 console.error("Failed to load last match:", lastMatch.reason);
+                setLastMatch(null)
+                setIsLastMatch(false)
             }
         })
         .finally(() => { 
@@ -78,12 +88,21 @@ export default function PlayerSummary({ user }) {
         return <ErrorState title="Stats unavailable" message={error} className="player-summary__error" />
     }
 
+    const hasLastMatch = Boolean(isLastMatch && lastMatch && typeof lastMatch === "object")
     
-    const { opponentName, opponentTag, playerScore, playerBalls, opponentScore, opponentBalls, isWon } = lastMatch
+    if (!hasLastMatch) {
+            return (
+                <EmptyState
+                    image="/imgs/noHistory.svg"
+                    title="No matches yet"
+                    description="Play your first game to start building your Statistics."
+                />
+            )
+        }
 
     return (
         <div className="player-summary">
-            {lastMatch && <article className="player-summary__last-match">
+            <article className="player-summary__last-match">
                 <header className="player-summary__header">
                     <h2>last match</h2>
                     <StatusBadge variant="info">summary</StatusBadge>
@@ -92,18 +111,18 @@ export default function PlayerSummary({ user }) {
                 <div className="player-summary__opponent">
                     <Avatar name="Opponent" size="lg" tone="muted" />
                     <div className="player-summary__opponent-info">
-                        <h3>{opponentName}</h3>
-                        <p>{`#${opponentTag}`}</p>
+                        <h3>{lastMatch.opponentName}</h3>
+                        <p>{`#${lastMatch.opponentTag}`}</p>
                     </div>
                 </div>
 
                 <div className="player-summary__game">
                     <h3>game summary</h3>
-                    <p><span>{playerScore}</span> runs in <span>{playerBalls}</span> balls</p>
+                    <p><span>{lastMatch.playerScore}</span> runs in <span>{lastMatch.playerBalls}</span> balls</p>
                     <p>player {isWon ? "Won": "Lost"} the game</p>
-                    <p>opponent scored <span>{opponentScore}</span> runs in <span>{opponentBalls}</span> balls</p>
+                    <p>opponent scored <span>{lastMatch.opponentScore}</span> runs in <span>{lastMatch.opponentBalls}</span> balls</p>
                 </div>
-            </article>}
+            </article> 
 
             <div className="player-summary__stats">
                 <div
