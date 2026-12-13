@@ -1,11 +1,14 @@
 import 'dotenv/config'
 import express from 'express'
+import { Server, Socket } from "socket.io"
 import cors from 'cors'
 import auth from './routes/auth.router.js'
 import game from './routes/game.router.js'
 import player from './routes/player.router.js'
 import friend from './routes/friend.router.js'
 import { DEFAULT_CORS_ORIGINS } from './config.js'
+import { registerInviteHandlers } from './socket/invite.socket.js'
+import { registerMatchHandlers } from './socket/match.socket.js'
 
 if (!process.env.JWT_SECRET) {
     console.error('FATAL: JWT_SECRET is not set. Add it to backend/.env (see .env.example).')
@@ -13,6 +16,15 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express()
+
+const httpServer = http.createServer(app)
+
+const io = new Server(httpServer, {
+  cors: {
+    origin: "http://localhost:5173",
+    credentials: true
+  }
+})
 
 const allowedOrigins = (process.env.CORS_ORIGIN || DEFAULT_CORS_ORIGINS.join(','))
     .split(',')
@@ -47,6 +59,27 @@ app.use((err, req, res, next) => {
     }
 });
 
-app.listen(PORT, () => {
+io.use(async (Socket, next) => {
+  try {
+    const token = Socket.handshake.auth?.token
+    if (!token) {
+      return next(new Error("Unauthorised"))
+    }
+    
+    const decoded = await verifyAuthToken(token)
+    Socket.data.userId = decoded.id
+    return next()
+    
+  } catch {
+    return next(new Error("Unauthorised"))
+  }
+})
+
+io.on("connection", (socket) => {
+  registerInviteHandlers(io, socket)
+  registerMatchHandlers(io, socket)
+})
+
+httpServer.listen(PORT, () => {
     console.log(` Server is successfully running on http://localhost:${PORT}`)
 })
