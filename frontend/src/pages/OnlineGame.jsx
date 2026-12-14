@@ -1,25 +1,81 @@
-import { useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useSocket } from "../context/ScoketContext";
 import { useAuth } from "../context/useAuth";
 import { useEffect, useState } from "react";
 import ErrorState from "../components/ui/ErrorState";
+import Player from "../components/Player";
+
+const mapServerMatchState = (raw, currentPlayerId) => {
+    if (!raw || typeof raw !== "object") return null
+    
+    const isPlayer1 = raw.player1Id === currentPlayerId
+    const myId = currentPlayerId
+    const oppId = isPlayer1 ? raw.player2Id : raw.player1Id
+
+    const myScore = isPlayer1 ? (raw.player1Score ?? 0) : (raw.player2Score ?? 0)
+    const oppScore = isPlayer1 ? (raw.player2Score ?? 0) : (raw.player1Score ?? 0)
+    const myBallsUsed = isPlayer1 ? (raw.player1Balls ?? 0) : (raw.player2Balls ?? 0)
+    const oppBallsUsed = isPlayer1 ? (raw.player2Balls ?? 0) : (raw.player1Balls ?? 0)
+
+    const maxBalls = Number(raw.maxBalls) || 15
+    const ballsRemaining = Math.max(0, maxBalls - myBallsUsed)
+
+    const iAmBatting = raw.battingPlayerId === myId
+    const mode = raw.battingPlayerId ? (iAmBatting ? "batting" : "balling") : "batting"
+
+    const iAmReady = isPlayer1 ? Boolean(raw.player1Ready) : Boolean(raw.player2Ready) 
+    const oppReady = isPlayer1 ? Boolean(raw.player2Ready) : Boolean(raw.player1Ready) 
+
+    const lastBall = raw.lastBall || null
+    const playerMove = lastBall ? lastBall.batterId === myId ? lastBall.batterChoice : lastBall.bowlerChoice : 0
+    const opponentMove = lastBall ? lastBall.batterId === oppId ? lastBall.batterChoice : lastBall.bowlerChoice : 0
+
+    return {
+        status: raw.status || "IN_PROGRESS",
+        mode,
+        strikeCount: Number(raw.strikeCount) || 0,
+        ballCount: ballsRemaining,
+        oppBallsUsed,
+        playerInput: playerMove ?? 0,
+        oppnInput: opponentMove ?? 0,
+        playerScore: myScore,
+        opponentScore: oppScore,
+        iAmReady,
+        oppReady,
+    }
+}
 
 export default function OnlineGame() {
     const { matchId } = useParams()
+    const navigate = useNavigate()
     const socket = useSocket()
-    const { user } = useAuth()
+    const { user, isAuthencated } = useAuth()
+
     const [matchState, setMatchState] = useState(null)
     const [result, setResult] = useState(null)
     const [error, setError] = useState(null)
+    const [submittedMove, setSubmittedMove] = useState(null)
 
     useEffect(() => { 
-        if (!socket || !matchId) return
+        if (!socket || !matchId || !user?.id) return
 
+        setError(null)
+        setResult(null)
         socket.emit("match:join", { matchId })
 
-        const onState = (nextState) => setMatchState(nextState)
-        const onOver = (summary) => setResult(summary)
-        const onError = (err) => setError(err)
+        const onState = (nextState) => {
+            setMatchState(mapServerMatchState(nextState, user.id))
+            setSubmittedMove(null)
+        }
+        
+        const onOver = (summary) => {
+            setResult(summary)
+            setSubmittedMove(null)
+        }
+        const onError = (err) => {
+            setError(err?.message || "Match error")
+            setSubmittedMove(null)
+        }
 
         socket.on("match:state", onState)
         socket.on("match:over", onOver)
@@ -30,25 +86,119 @@ export default function OnlineGame() {
             socket.off("match:over", onOver)
             socket.off("match:error", onError)
         }
-    }, [socket, matchId])
+    }, [socket, matchId, user?.id])
 
-    // need to implement on my own
-    const sendChoice = (choice) => {
-        if (!socket || !matchId) return
+    if (!isAuthencated) return <Navigate to="/auth" replace />
+
+    if (!matchId) return <Navigate to="/" replace />
+
+    const isGameOver = Boolean(result) || matchState?.status === "FINISHED"
+    const isLocked = !matchState || isGameOver || matchState.iAmReady || submittedMove !== null
+
+    const handlePlayerClick = (num) => {
+        if (!socket || isLocked) return
         setError(null)
-        socket.emit("match:action", { matchId, choice })
+        setSubmittedMove(num)
+        socket.emit("match:action", { matchId, choice: num })
+    }
+    
+    const player = {
+        name: user?.username || "You",
+        score: matchState?.playerScore ?? 0
     }
 
-    if (error) return <ErrorState> title="Error during game" message={error} className="player-summary__error"</ErrorState>
-    if (!matchState) return <p>Connecting to match....</p>
+    const opponent = {
+        name: "Opponent",
+        score: matchState?.opponentScore ?? 0
+    }
 
-    const isMyTurn = matchState.activeTurnPlayerId === user?.id
+    const mode = matchState?.mode ?? "batting"
+    const strikeCount = matchState?.strikeCount ?? 0
+    const ballCount = matchState?.ballCount ?? 0
+    const playerInput = submittedMove ?? (matchState?.playerInput ?? 0)
+    const oppnInput = matchState?.oppnInput ?? 0
+
+    const endBannerText = result ? result.winnerId === user?.id ? "You won the game" : result.winnerId ? "Opponent won the game" : "Match tied" : "Match finished"
+
+    const centerHintText = isLocked ? matchState?.oppReady ? "Opponent locked in, waiting for resolution...." : "Waiting for opponent...." : "tap a number for input...."
 
     return (
-        <div className="online-match">
-            {/* add the game component here */}
+        <main className="game-main">
+            <div className="game-arena">
+                <Player player={player} side="player" label="you" />
 
-            {/* { result &&  display the summary formatted } */}
-        </div>
+                <section className="game-board">
+                    <header className="game-board__top">
+                        <h1 className={`game-board__mode game-board__mode--${mode}`}>{mode}</h1>
+                        <div
+                            className="game-board__strikes"
+                            role="img"
+                            aria-label={`${strikeCount} of 3 strikes`}
+                        >
+                            {[0, 1, 2].map((index) => (
+                                <span
+                                    key={index}
+                                    className={`game-board__strike ${strikeCount > index ? "is-active" : ""}`}
+                                />
+                            ))}
+                        </div>
+                    </header>
+
+                    <div className="game-board__rolls">
+                        <div className="roll-card roll-card--player">
+                            <span className="roll-card__label">you</span>
+                            <span className="roll-card__value">{playerInput}</span>
+                        </div>
+
+                        <div className="game-board__center" aria-live="polite">
+                            {error ? (
+                                <p className="game-board__end">{error}</p>
+                            ) : !matchState ? (
+                                <span className="game-board__center-hint">Connecting to game..</span>
+                            ) : !isGameOver ? (
+                                <>
+                                    <span className="game-board__center-label">balls remaining</span>
+                                    <strong className="game-board__center-value">{ballCount}</strong>
+                                    <span className="game-board__center-hint">{centerHintText}</span>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="game-board__end">{endBannerText}</p>
+                                    <button
+                                        type="button"
+                                        className="game-board__cta"
+                                        onClick={() => navigate("/")}
+                                        >
+                                        home
+                                    </button>
+                                </>
+                            )}
+                        </div>
+
+                        <div className="roll-card roll-card--opponent">
+                            <span className="roll-card__label">opponent</span>
+                            <span className="roll-card__value">{oppnInput}</span>
+                        </div>
+                    </div>
+
+                    <div className={`game-board__pad ${isLocked ? "is-disabled" : ""}`}>
+                        {[1, 2, 3, 4, 5, 6].map((num) => (
+                            <button
+                                key={num}
+                                type="button"
+                                className="game-board__pad-btn"
+                                disabled={isLocked}
+                                onClick={() => handlePlayerClick(num)}
+                                aria-label={`Play ${num}`}
+                            >
+                                {num}
+                            </button>
+                        ))}
+                    </div>
+                </section>
+
+                <Player player={opponent} side="opponent" label="opponent" />
+            </div>
+        </main>
     )
 }

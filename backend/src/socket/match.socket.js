@@ -2,9 +2,8 @@
 import prisma from "../db/prisma.js";
 import { activeMatches } from "./invite.socket.js";
 
-const BALLS_PER_INNING = 6; // Adjust to match your game's balls-per-inning setting
-const VALID_CHOICES = new Set([0, 1, 2, 3, 4, 6]); // Adjust to match your hand/baseball numbers
-
+const BALLS_PER_INNING = 6; 
+const VALID_CHOICES = new Set([0, 1, 2, 3, 4, 6]);
 function buildPublicState(match) {
   return {
     matchId: match.matchId,
@@ -19,7 +18,6 @@ function buildPublicState(match) {
     player1Balls: match.player1Balls,
     player2Balls: match.player2Balls,
     lastBall: match.lastBall,
-    // Expose whether each player has locked in a move without leaking the opponent's hidden choice
     player1Ready: match.pendingChoices[match.player1Id] !== undefined,
     player2Ready: match.pendingChoices[match.player2Id] !== undefined,
   };
