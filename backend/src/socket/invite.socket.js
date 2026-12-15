@@ -100,6 +100,10 @@ export function registerInviteHandlers(io, socket) {
             player1Balls: 0,
             player2Balls: 0,
             targetScore: null,
+            strikeCount: 0,
+            inningOver: false,
+            continueReady: {},
+            firstInningsBattingUserId: invite.fromPlayerId,
             pendingChoices: {},
             lastBall: null,
         })

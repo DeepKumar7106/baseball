@@ -13,14 +13,19 @@ const mapServerMatchState = (raw, currentUserId) => {
 
     const myScore = isPlayer1 ? (raw.player1Score ?? 0) : (raw.player2Score ?? 0)
     const oppScore = isPlayer1 ? (raw.player2Score ?? 0) : (raw.player1Score ?? 0)
-    const myBallsUsed = isPlayer1 ? (raw.player1Balls ?? 0) : (raw.player2Balls ?? 0)
     const oppBallsUsed = isPlayer1 ? (raw.player2Balls ?? 0) : (raw.player1Balls ?? 0)
 
-    const maxBalls = Number(raw.maxBalls) || 15
-    const ballsRemaining = Math.max(0, maxBalls - myBallsUsed)
-
     const activeBatterId = raw.battingUserId ?? raw.battingPlayerId
-    // AUDIT: [SECONDARY] buildPublicState only ever sends `battingUserId`; `battingPlayerId` never exists. Harmless fallback, but confirms the lingering user/player naming split.
+    const activeBatterBalls =
+        activeBatterId === raw.player1Id
+            ? (raw.player1Balls ?? 0)
+            : (raw.player2Balls ?? 0)
+    const maxBalls = Number(raw.ballsPerInning ?? raw.maxBalls) || 15
+    const ballsRemaining =
+        raw.ballsRemaining !== undefined && raw.ballsRemaining !== null
+            ? Number(raw.ballsRemaining)
+            : Math.max(0, maxBalls - activeBatterBalls)
+
     const mode = activeBatterId
         ? activeBatterId === myId
             ? "batting"
@@ -29,6 +34,12 @@ const mapServerMatchState = (raw, currentUserId) => {
 
     const iAmReady = isPlayer1 ? Boolean(raw.player1Ready) : Boolean(raw.player2Ready)
     const oppReady = isPlayer1 ? Boolean(raw.player2Ready) : Boolean(raw.player1Ready)
+    const iAmContinueReady = isPlayer1
+        ? Boolean(raw.player1Continued)
+        : Boolean(raw.player2Continued)
+    const oppContinueReady = isPlayer1
+        ? Boolean(raw.player2Continued)
+        : Boolean(raw.player1Continued)
 
     const lastBall = raw.lastBall || null
     const playerMove = lastBall
@@ -44,10 +55,14 @@ const mapServerMatchState = (raw, currentUserId) => {
 
     return {
         status: raw.status || "IN_PROGRESS",
+        inning: raw.inning ?? 1,
         mode,
         strikeCount: Number(raw.strikeCount) || 0,
         ballCount: ballsRemaining,
+        maxBalls,
         oppBallsUsed,
+        targetScore: raw.targetScore ?? null,
+        inningOver: Boolean(raw.inningOver),
         playerInput: playerMove ?? 0,
         oppnInput: opponentMove ?? 0,
         playerScore: myScore,
@@ -55,6 +70,8 @@ const mapServerMatchState = (raw, currentUserId) => {
         opponentName: raw.opponentName || "Opponent",
         iAmReady,
         oppReady,
+        iAmContinueReady,
+        oppContinueReady,
     }
 }
 
@@ -106,13 +123,26 @@ export default function OnlineGame() {
     if (!matchId) return <Navigate to="/" replace />
 
     const isGameOver = Boolean(result) || matchState?.status === "FINISHED"
-    const isLocked = !matchState || isGameOver || matchState.iAmReady || submittedMove !== null
+    const isInningsBreak = Boolean(matchState?.inningOver) && !isGameOver
+    const isLocked =
+        !matchState ||
+        isGameOver ||
+        isInningsBreak ||
+        matchState.iAmReady ||
+        matchState.iAmContinueReady ||
+        submittedMove !== null
 
     const handlePlayerClick = (num) => {
         if (!socket || isLocked) return
         setError(null)
         setSubmittedMove(num)
         socket.emit("match:action", { matchId, choice: num })
+    }
+
+    const handleContinueClick = () => {
+        if (!socket || !isInningsBreak || matchState?.iAmContinueReady) return
+        setError(null)
+        socket.emit("match:continue", { matchId })
     }
 
     const player = {
@@ -178,6 +208,26 @@ export default function OnlineGame() {
                                 <p className="game-board__end">{error}</p>
                             ) : !matchState ? (
                                 <span className="game-board__center-hint">Connecting to game..</span>
+                            ) : isInningsBreak ? (
+                                <>
+                                    <p className="game-board__end">
+                                        You have to {mode === "batting" ? "chase" : "defend"}{" "}
+                                        {Math.max(0, (matchState.targetScore ?? 1) - 1)} in{" "}
+                                        {matchState.maxBalls}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        className="game-board__cta"
+                                        onClick={handleContinueClick}
+                                        disabled={matchState.iAmContinueReady}
+                                    >
+                                        {matchState.iAmContinueReady
+                                            ? "waiting..."
+                                            : matchState.oppContinueReady
+                                              ? "continue (opponent ready)"
+                                              : "continue"}
+                                    </button>
+                                </>
                             ) : !isGameOver ? (
                                 <>
                                     <span className="game-board__center-label">balls remaining</span>
