@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import express from 'express'
 import { Server, Socket } from "socket.io"
+import http from "node:http"
 import cors from 'cors'
 import auth from './routes/auth.router.js'
 import game from './routes/game.router.js'

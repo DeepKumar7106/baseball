@@ -1,5 +1,5 @@
 // socket/match.socket.js
-import prisma from "../db/prisma.js";
+import { prisma } from "../lib/prisma.js";
 import { activeMatches } from "./invite.socket.js";
 
 const BALLS_PER_INNING = 6; 

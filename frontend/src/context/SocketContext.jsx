@@ -1,4 +1,5 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { io } from "socket.io-client"
 import { useAuth } from "./useAuth.js"
 
 const SocketContext = createContext(null)

@@ -1,15 +1,14 @@
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { useSocket } from "../context/ScoketContext";
-import { useAuth } from "../context/useAuth";
-import { useEffect, useState } from "react";
-import ErrorState from "../components/ui/ErrorState";
-import Player from "../components/Player";
+import { useEffect, useState } from "react"
+import { Navigate, useNavigate, useParams } from "react-router-dom"
+import Player from "../components/Player"
+import { useAuth } from "../context/useAuth"
+import { useSocket } from "../context/SocketContext"
 
-const mapServerMatchState = (raw, currentPlayerId) => {
+const mapServerMatchState = (raw, currentUserId) => {
     if (!raw || typeof raw !== "object") return null
-    
-    const isPlayer1 = raw.player1Id === currentPlayerId
-    const myId = currentPlayerId
+
+    const isPlayer1 = raw.player1Id === currentUserId
+    const myId = currentUserId
     const oppId = isPlayer1 ? raw.player2Id : raw.player1Id
 
     const myScore = isPlayer1 ? (raw.player1Score ?? 0) : (raw.player2Score ?? 0)
@@ -20,15 +19,27 @@ const mapServerMatchState = (raw, currentPlayerId) => {
     const maxBalls = Number(raw.maxBalls) || 15
     const ballsRemaining = Math.max(0, maxBalls - myBallsUsed)
 
-    const iAmBatting = raw.battingPlayerId === myId
-    const mode = raw.battingPlayerId ? (iAmBatting ? "batting" : "balling") : "batting"
+    const activeBatterId = raw.battingUserId ?? raw.battingPlayerId
+    const mode = activeBatterId
+        ? activeBatterId === myId
+            ? "batting"
+            : "balling"
+        : "batting"
 
-    const iAmReady = isPlayer1 ? Boolean(raw.player1Ready) : Boolean(raw.player2Ready) 
-    const oppReady = isPlayer1 ? Boolean(raw.player2Ready) : Boolean(raw.player1Ready) 
+    const iAmReady = isPlayer1 ? Boolean(raw.player1Ready) : Boolean(raw.player2Ready)
+    const oppReady = isPlayer1 ? Boolean(raw.player2Ready) : Boolean(raw.player1Ready)
 
     const lastBall = raw.lastBall || null
-    const playerMove = lastBall ? lastBall.batterId === myId ? lastBall.batterChoice : lastBall.bowlerChoice : 0
-    const opponentMove = lastBall ? lastBall.batterId === oppId ? lastBall.batterChoice : lastBall.bowlerChoice : 0
+    const playerMove = lastBall
+        ? lastBall.batterId === myId
+            ? lastBall.batterChoice
+            : lastBall.bowlerChoice
+        : 0
+    const opponentMove = lastBall
+        ? lastBall.batterId === oppId
+            ? lastBall.batterChoice
+            : lastBall.bowlerChoice
+        : 0
 
     return {
         status: raw.status || "IN_PROGRESS",
@@ -40,6 +51,7 @@ const mapServerMatchState = (raw, currentPlayerId) => {
         oppnInput: opponentMove ?? 0,
         playerScore: myScore,
         opponentScore: oppScore,
+        opponentName: raw.opponentName || "Opponent",
         iAmReady,
         oppReady,
     }
@@ -49,14 +61,14 @@ export default function OnlineGame() {
     const { matchId } = useParams()
     const navigate = useNavigate()
     const socket = useSocket()
-    const { user, isAuthencated } = useAuth()
+    const { user, isAuthenticated } = useAuth()
 
     const [matchState, setMatchState] = useState(null)
     const [result, setResult] = useState(null)
     const [error, setError] = useState(null)
     const [submittedMove, setSubmittedMove] = useState(null)
 
-    useEffect(() => { 
+    useEffect(() => {
         if (!socket || !matchId || !user?.id) return
 
         setError(null)
@@ -67,11 +79,12 @@ export default function OnlineGame() {
             setMatchState(mapServerMatchState(nextState, user.id))
             setSubmittedMove(null)
         }
-        
+
         const onOver = (summary) => {
             setResult(summary)
             setSubmittedMove(null)
         }
+
         const onError = (err) => {
             setError(err?.message || "Match error")
             setSubmittedMove(null)
@@ -80,7 +93,7 @@ export default function OnlineGame() {
         socket.on("match:state", onState)
         socket.on("match:over", onOver)
         socket.on("match:error", onError)
-        
+
         return () => {
             socket.off("match:state", onState)
             socket.off("match:over", onOver)
@@ -88,8 +101,7 @@ export default function OnlineGame() {
         }
     }, [socket, matchId, user?.id])
 
-    if (!isAuthencated) return <Navigate to="/auth" replace />
-
+    if (!isAuthenticated) return <Navigate to="/auth" replace />
     if (!matchId) return <Navigate to="/" replace />
 
     const isGameOver = Boolean(result) || matchState?.status === "FINISHED"
@@ -101,15 +113,15 @@ export default function OnlineGame() {
         setSubmittedMove(num)
         socket.emit("match:action", { matchId, choice: num })
     }
-    
+
     const player = {
         name: user?.username || "You",
-        score: matchState?.playerScore ?? 0
+        score: matchState?.playerScore ?? 0,
     }
 
     const opponent = {
-        name: "Opponent",
-        score: matchState?.opponentScore ?? 0
+        name: matchState?.opponentName || "Opponent",
+        score: matchState?.opponentScore ?? 0,
     }
 
     const mode = matchState?.mode ?? "batting"
@@ -118,9 +130,19 @@ export default function OnlineGame() {
     const playerInput = submittedMove ?? (matchState?.playerInput ?? 0)
     const oppnInput = matchState?.oppnInput ?? 0
 
-    const endBannerText = result ? result.winnerId === user?.id ? "You won the game" : result.winnerId ? "Opponent won the game" : "Match tied" : "Match finished"
+    const endBannerText = result
+        ? result.winnerId === user?.id
+            ? "You won the game"
+            : result.winnerId
+              ? "Opponent won the game"
+              : "Match tied"
+        : "Match finished"
 
-    const centerHintText = isLocked ? matchState?.oppReady ? "Opponent locked in, waiting for resolution...." : "Waiting for opponent...." : "tap a number for input...."
+    const centerHintText = isLocked
+        ? matchState?.oppReady
+            ? "Opponent locked in, waiting for resolution...."
+            : "Waiting for opponent...."
+        : "tap a number for input...."
 
     return (
         <main className="game-main">
@@ -168,7 +190,7 @@ export default function OnlineGame() {
                                         type="button"
                                         className="game-board__cta"
                                         onClick={() => navigate("/")}
-                                        >
+                                    >
                                         home
                                     </button>
                                 </>

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useSocket } from "../context/ScoketContext";
+import { useSocket } from "../context/SocketContext";
 import { useEffect, useState } from "react";
 
 export default function GlobalInviteListener() {

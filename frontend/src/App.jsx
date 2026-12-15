@@ -6,21 +6,28 @@ import Profile from "./pages/Profile"
 import Scoreboard from "./pages/Scoreboard"
 import Search from "./pages/Search"
 import PlayerDetails from "./pages/PlayerDetails"
+import OnlineGame from "./pages/OnlineGame"
+import { SocketProvider } from "./context/SocketContext"
+import ProtectedLayout from "./layout/ProtectedLayout"
 
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element= {<Home /> } />
-        <Route path="/auth" element= {<Auth /> } />
-        <Route path="/game" element= {<Game /> } />
-        <Route path="/me" element={<Profile />} />
-        <Route path="/u/:playerTag" element={<PlayerDetails />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/scoreboard" element={<Scoreboard />} />
-      </Routes>
-      
+      <SocketProvider>
+        <Routes>
+          <Route element={<ProtectedLayout />}>
+            <Route path="/" element= {<Home /> } />
+            <Route path="/auth" element= {<Auth /> } />
+            <Route path="/game" element= {<Game /> } />
+            <Route path="/me" element={<Profile />} />
+            <Route path="/u/:playerTag" element={<PlayerDetails />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/scoreboard" element={<Scoreboard />} />
+            <Route path="/match/:matchId" element={<OnlineGame />} />
+          </Route>
+        </Routes>
+      </SocketProvider>
     </BrowserRouter>
     
   )
