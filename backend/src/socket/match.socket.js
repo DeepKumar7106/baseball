@@ -92,24 +92,24 @@ function determineWinnerId(match) {
 async function persistMatchToPrisma(match) {
   const winnerId = determineWinnerId(match);
 
-  // Adjust model & column names (Game / Score / Match) to match your schema.prisma
   await prisma.$transaction(async (tx) => {
     const savedGame = await tx.game.create({
       data: {
         id: match.matchId,
-        winnerID: winnerId,
-        isOnline: true,
+        winningPlayerID: winnerId,
         scores: {
           create: [
             {
               playerID: match.player1Id,
-              runs: match.player1Score,
-              balls: match.player1Balls,
+              inningNumber: match.inning ?? 1,
+              ballsPlayed: match.player1Balls,
+              totalScore: match.player1Score,
             },
             {
               playerID: match.player2Id,
-              runs: match.player2Score,
-              balls: match.player2Balls,
+              inningNumber: match.inning ?? 1,
+              ballsPlayed: match.player2Balls,
+              totalScore: match.player2Score,
             },
           ],
         },

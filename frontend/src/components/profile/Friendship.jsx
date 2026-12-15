@@ -3,6 +3,8 @@ import { acceptFriend, addFriend, checkFriendship, removeFriend } from "../../sc
 import ErrorState from "../ui/ErrorState"
 import LoadingSpinner from "../ui/LoadingSpinner"
 import { useAuth } from "../../context/useAuth"
+import FriendInviteControls from "../FriendInviteControls"
+import { useSocket } from "../../context/SocketContext"
 
 const STATUS_MAP = {
     INCOMING_PENDING : "Accept", // add a reject button if it is an incoming request
@@ -18,6 +20,8 @@ export default function Friendship({ sender, receiver }) {
     const [ loading, setLoading ] = useState(true)
     const [ submitting, setSubmitting ] = useState(false)
     const [ error, setError ] = useState("")
+
+    const socket = useSocket()
 
     const { token } = useAuth()
 
@@ -152,14 +156,14 @@ export default function Friendship({ sender, receiver }) {
                         Reject
                     </button>
                 )}
-                <button
+                <FriendInviteControls socket={socket} friendId={receiver} />
+                {/* <button
                     type="button"
-                    disabled = { submitting || friendshipStatus === "BLOCKED" }
                     className="friendship__btn friendship__btn--outline"
                     // onclick multiplayer 1 v 1, if the other player online too
                 >
                     match
-                </button>
+                </button> */}
             </div>
 
             {error && (

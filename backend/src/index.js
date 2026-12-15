@@ -10,6 +10,7 @@ import friend from './routes/friend.router.js'
 import { DEFAULT_CORS_ORIGINS } from './config.js'
 import { registerInviteHandlers } from './socket/invite.socket.js'
 import { registerMatchHandlers } from './socket/match.socket.js'
+import { verifyAuthToken } from './utils/auth.js'
 
 if (!process.env.JWT_SECRET) {
     console.error('FATAL: JWT_SECRET is not set. Add it to backend/.env (see .env.example).')
@@ -60,19 +61,19 @@ app.use((err, req, res, next) => {
     }
 });
 
-io.use(async (Socket, next) => {
+io.use(async (socket, next) => {
   try {
-    const token = Socket.handshake.auth?.token
+    const token = socket.handshake.auth?.token
     if (!token) {
       return next(new Error("Unauthorised"))
     }
     
     const decoded = await verifyAuthToken(token)
-    Socket.data.userId = decoded.id
+    socket.data.userId = decoded.id
     return next()
     
-  } catch {
-    return next(new Error("Unauthorised"))
+  } catch (err) {
+    return next(new Error(`Unauthorised Error : ${err}`))
   }
 })
 

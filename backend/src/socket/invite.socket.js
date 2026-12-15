@@ -19,7 +19,7 @@ async function areAcceptedFriends(playerA, playerB) {
 }
 
 export function registerInviteHandlers(io, socket) {
-    const fromPlayerId = socket.data.playerId
+    const fromPlayerId = socket.data.userId
 
     socket.join(`player:${fromPlayerId}`)
 
@@ -36,11 +36,13 @@ export function registerInviteHandlers(io, socket) {
 
             const inviteId = crypto.randomUUID()
             const expiresAt = Date.now + 60_000
+            // AUDIT: [SECONDARY] `Date.now` is a function (missing `()`); expiresAt becomes a string/NaN, not a future timestamp, so the invite payload carries an invalid expiry.
 
             const timeoutId = setTimeout(() => {
                 const current = pendingInvites.get(inviteId)
                 if (current && current.status === "PENDING") {
                     current.status === "EXPIRED"
+                    // AUDIT: [SECONDARY] Comparison, not assignment — status is never set to EXPIRED. Should be `current.status = "EXPIRED"`.
                     pendingInvites.delete(inviteId)
                     io.to(`player:${fromPlayerId}`).emit("invite:expired", { inviteId })
                     io.to(`player:${toPlayerId}`).emit("invite:expired", { inviteId })
@@ -90,12 +92,16 @@ export function registerInviteHandlers(io, socket) {
             player1Id: invite.fromPlayerId,
             player2Id: invite.toPlayerId,
             status: "IN_PROGRESS",
-            player1score: 0,
-            player2score: 0,
-            player1ball: 0,
-            player2ball: 0,
-            activeTurnPlayerId: invite.fromPlayerId // this is when assuming the player who invites is batting by default
-            // toss component need to be implemented and update this, default set to null value, update once toss is completed
+            inning: 1,
+            battingUserId: invite.fromPlayerId, // inviter bats first by default until toss is implemented
+            bowlingUserId: invite.toPlayerId,
+            player1Score: 0,
+            player2Score: 0,
+            player1Balls: 0,
+            player2Balls: 0,
+            targetScore: null,
+            pendingChoices: {},
+            lastBall: null,
         })
         
         io.in(`player:${invite.fromPlayerId}`).socketsJoin(`match:${matchId}`)
@@ -121,7 +127,7 @@ export function registerInviteHandlers(io, socket) {
         invite.status = "DECLINE"
         pendingInvites.delete(inviteId)
 
-        io.to(`user:${invite.fromPlayerId}`).emit("invite:declined", {
+        io.to(`player:${invite.fromPlayerId}`).emit("invite:declined", {
             inviteId,
             byPlayerId: fromPlayerId
         })

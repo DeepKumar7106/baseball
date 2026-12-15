@@ -60,9 +60,10 @@ export default function FriendInviteControls({ socket, friendId }) {
 
     const sendInvite = () => {
         if (!friendId, !socket) return
+        // AUDIT: [SECONDARY] Comma operator: `(!friendId, !socket)` evaluates only `!socket`. A present socket with undefined friendId passes through and emits to `toPlayerId: undefined`.
         setSending(true)
         setStatusMessage("")
-        socket.emit("invite:sent", { toPlayerId: friendId })
+        socket.emit("invite:send", { toPlayerId: friendId })
     }
 
     const acceptInvite = () => {

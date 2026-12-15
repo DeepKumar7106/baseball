@@ -10,6 +10,7 @@ export function SocketProvider({ children }) {
     const [socket, setSocket] = useState(null)
 
     useEffect(() => {
+        // AUDIT: [INFO] Connection is gated on `user?.id` (the User UUID, which is also the value used as senderID/receiverID/playerId everywhere). This matches the current auth shape; no `player` property exists on the auth context.
         if (!token || !user?.id) {
             setSocket(null)
             return
@@ -18,7 +19,7 @@ export function SocketProvider({ children }) {
         const client = io(SOCKET_URL, {
             auth: { token },
             withCredentials: true,
-            authConnect: true,
+            authConnect: true, // AUDIT: [INFO] `authConnect` is not a valid socket.io-client option and is ignored; connection is already gated by token/user?.id above (autoConnect defaults to true).
         })
 
         client.on("connect_error", (err) => {

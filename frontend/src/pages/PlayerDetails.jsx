@@ -58,7 +58,6 @@ export default function PlayerDetails() {
     if (!player) {
         return <ErrorState title="Player not found" message="No player data was returned." />
     }
-    console.log(player)
     return (
         <>
             <Profile 

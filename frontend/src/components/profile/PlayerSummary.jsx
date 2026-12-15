@@ -119,7 +119,7 @@ export default function PlayerSummary({ user }) {
                 <div className="player-summary__game">
                     <h3>game summary</h3>
                     <p><span>{lastMatch.playerScore}</span> runs in <span>{lastMatch.playerBalls}</span> balls</p>
-                    <p>player {isWon ? "Won": "Lost"} the game</p>
+                    <p>player {lastMatch.isWon ? "Won": "Lost"} the game</p>
                     <p>opponent scored <span>{lastMatch.opponentScore}</span> runs in <span>{lastMatch.opponentBalls}</span> balls</p>
                 </div>
             </article> 

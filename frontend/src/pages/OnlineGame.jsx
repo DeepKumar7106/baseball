@@ -20,6 +20,7 @@ const mapServerMatchState = (raw, currentUserId) => {
     const ballsRemaining = Math.max(0, maxBalls - myBallsUsed)
 
     const activeBatterId = raw.battingUserId ?? raw.battingPlayerId
+    // AUDIT: [SECONDARY] buildPublicState only ever sends `battingUserId`; `battingPlayerId` never exists. Harmless fallback, but confirms the lingering user/player naming split.
     const mode = activeBatterId
         ? activeBatterId === myId
             ? "batting"

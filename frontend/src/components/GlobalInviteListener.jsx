@@ -16,7 +16,7 @@ export default function GlobalInviteListener() {
         }
         const onAccepted = ({ matchId }) => {
             setInvite(null)
-            navigate(`/match:${matchId}`)
+            navigate(`/match/${matchId}`)
         }
 
         socket.on("invite:received", onReceived)

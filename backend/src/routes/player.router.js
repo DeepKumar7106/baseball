@@ -88,7 +88,6 @@ router.get('/checkPlayer/:playerTag', async (req, res) => {
 
 router.get('/:playerId/stat', async (req, res) => {
     const { playerId } = req.params
-    console.log("stats,,,")
     if (!playerId) {
         return res.status(400).json({ error: 'A player id is required.' })
     }

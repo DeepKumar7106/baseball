@@ -26,7 +26,6 @@ const isFriendship = async ( tom , jerry ) => {
 
 router.post('/check', async (req, res) => {
     const { tom, jerry } = req.body
-    console.log("checking,,,")
     if (!tom || !jerry) {
         return res.status(400).json({ error: 'A player id is required.' })
     }
@@ -259,7 +258,6 @@ router.post('/accept', requireAuth, async (req, res) => {
         }
         
         const existing = await isFriendship(tom, jerry)
-        console.log(existing)
         if (existing.status === "ACCEPTED") {
             return res.status(400).json({
                 success: false,
