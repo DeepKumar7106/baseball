@@ -157,13 +157,6 @@ export default function Friendship({ sender, receiver }) {
                     </button>
                 )}
                 <FriendInviteControls socket={socket} friendId={receiver} />
-                {/* <button
-                    type="button"
-                    className="friendship__btn friendship__btn--outline"
-                    // onclick multiplayer 1 v 1, if the other player online too
-                >
-                    match
-                </button> */}
             </div>
 
             {error && (

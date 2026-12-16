@@ -9,6 +9,7 @@ import PlayerDetails from "./pages/PlayerDetails"
 import OnlineGame from "./pages/OnlineGame"
 import { SocketProvider } from "./context/SocketContext"
 import ProtectedLayout from "./layout/ProtectedLayout"
+import OnlineMatchMaking from "./pages/OnlineMatchMaking"
 
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
             <Route path="/search" element={<Search />} />
             <Route path="/scoreboard" element={<Scoreboard />} />
             <Route path="/match/:matchId" element={<OnlineGame />} />
+            <Route path="/matchmaking" element={<OnlineMatchMaking />} />
           </Route>
         </Routes>
       </SocketProvider>
