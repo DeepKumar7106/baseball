@@ -331,15 +331,11 @@ router.get('/friends/:playerId', async (req, res) => {
             }
         })
         
-        const friends = list.map((f) => f.senderID === playerId ? f.reciever.username : f.sender.username )
-
-        if (!friends) {
-            return res.status(200).json({
-                success: true,
-                message: "No active friends found",
-                body: { list: []}
-            })
-        }
+        const friends = list.map((f) =>
+            f.senderID === playerId
+                ? { playerId: f.receiverID, username: f.reciever.username }
+                : { playerId: f.senderID, username: f.sender.username }
+        )
 
         return res.status(200).json({
             success: true,

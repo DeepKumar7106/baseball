@@ -65,9 +65,9 @@ export default function PlayerFriends() {
             <ul className="friends-list__items">
                 {friendsList.map((friend, index) => (
                     <li className="friend-card" key={index}>
-                        <Avatar name={friend} size="md" />
+                        <Avatar name={friend.username} size="md" />
                         <div className="friend-card__info">
-                            <h3>{friend}</h3>
+                            <h3>{friend.username}</h3>
                             <span className="friend-card__meta">player</span>
                         </div>
                         <StatusBadge variant="accepted">friend</StatusBadge>

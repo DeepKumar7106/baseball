@@ -57,7 +57,9 @@ export default function GameTweaker({ gameDetails, setGameDetails }) {
                             >
                                 <img src={cpu} alt="against cpu" />
                             </div>
-                            <div className="game-mode mode-button friend">
+                            <div className="game-mode mode-button friend"
+                                onClick={() => {navigate("/matchmaking")}}
+                            >
                                 <img src={player} alt="against player" />
                             </div>
                             <div className="game-mode mode-button team">

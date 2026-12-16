@@ -20,7 +20,6 @@ export default function Home() {
             <main className="home-main">
                 <HomeHero></HomeHero>
                 <GameTweaker gameDetails={gameDetails} setGameDetails={setGameDetails}></GameTweaker>
-                <Scoreboard></Scoreboard>
                 <Footer></Footer>
             </main>
         </>
